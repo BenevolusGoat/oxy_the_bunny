@@ -11,7 +11,8 @@ MANIFEST.ID = Isaac.GetItemIdByName("Manifest")
 ---@type {[integer]: boolean}
 local glowingCollectibles = {}
 
-local MANIFEST_COLOR = Color(1, 1, 1, 1, 1, 73/255, 179/255)
+local MANIFEST_COLOR_BLACK = Color(0, 0, 0, 1, 1, 73/255, 179/255)
+local MANIFEST_COLOR_WHITE = Color(1, 1, 1, 1, 1, 73/255, 179/255)
 
 --#endregion
 
@@ -69,10 +70,13 @@ function MANIFEST:FindClosestPedestal(pos)
 			and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL
 			and pickup.Timeout == -1
 			and not Mod.ItemConfig:GetCollectible(pickup.SubType):HasTags(ItemConfig.TAG_QUEST)
-			and (not closestPedestal or pickup.Position:Distance(pos) < lowestDistance)
 			and not pickup:IsShopItem()
 		then
-			closestPedestal = pickup
+			local dist = pickup.Position:Distance(pos)
+			if not closestPedestal or dist < lowestDistance then
+				closestPedestal = pickup
+				lowestDistance = dist
+			end
 		end
 	end, PickupVariant.PICKUP_COLLECTIBLE)
 	return closestPedestal
@@ -85,9 +89,9 @@ function MANIFEST:SpawnManifestParticle(pos, spawner)
 	local particle = Mod.Spawn.Effect(EffectVariant.EMBER_PARTICLE, 0, pos, vel, spawner)
 	particle:GetSprite():SetFrame(0)
 	particle:GetSprite():Stop()
-	local colorCopy = Color(1, 1, 1, 0, MANIFEST_COLOR.RO, MANIFEST_COLOR.GO, MANIFEST_COLOR.BO)
+	local colorCopy = Color(0,0,0, 0, MANIFEST_COLOR_BLACK.RO, MANIFEST_COLOR_BLACK.GO, MANIFEST_COLOR_BLACK.BO)
 	particle.Color = colorCopy
-	particle:SetColor(MANIFEST_COLOR, 25, 1, true, false)
+	particle:SetColor(MANIFEST_COLOR_BLACK, 25, 1, true, false)
 	particle.Timeout = 25
 	particle.State = 25
 end
@@ -164,16 +168,17 @@ function MANIFEST:ManifestTargetPreRender(pedestal, offset)
 		local renderPos = Mod:GetEntityRenderPos(pedestal, offset)
 		local sprite = pedestal:GetSprite()
 		local color = pedestal.Color
-		pedestal.Color = MANIFEST_COLOR
+		pedestal.Color = MANIFEST_COLOR_BLACK
 		sprite:RenderLayer(1, renderPos + Vector(1, 1))
 		sprite:RenderLayer(1, renderPos + Vector(-1, 1))
 		sprite:RenderLayer(1, renderPos + Vector(1, -1))
 		sprite:RenderLayer(1, renderPos + Vector(-1, -1))
 		pedestal.Color = color
+		sprite:RenderLayer(1, renderPos)
 	end
 end
 
-Mod:AddPriorityCallback(ModCallbacks.MC_PRE_PICKUP_RENDER, CallbackPriority.LATE, MANIFEST.ManifestTargetPreRender,	PickupVariant.PICKUP_COLLECTIBLE)
+Mod:AddCallback(ModCallbacks.MC_POST_PICKUP_RENDER, MANIFEST.ManifestTargetPreRender,	PickupVariant.PICKUP_COLLECTIBLE)
 
 function MANIFEST:EmitParticlesOnUpdate(pickup)
 	local pickup_save = EntitySaveStateManager.GetEntityData(OxyTheBunny, pickup)
@@ -210,12 +215,12 @@ function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 		local pedestal = targetPedestal:ToPickup() ---@cast pedestal EntityPickup
 		pedestal:TriggerTheresOptionsPickup()
 		local poof = Mod.Spawn.Poof01(0, pedestal.Position)
-		poof.Color = MANIFEST_COLOR
+		poof.Color = MANIFEST_COLOR_WHITE
 		consumedItem = pedestal.SubType
 		pedestal:Remove()
 	elseif player.QueuedItem.Item then
 		local poof = Mod.Spawn.Poof01(0, player.Position)
-		poof.Color = MANIFEST_COLOR
+		poof.Color = MANIFEST_COLOR_WHITE
 		consumedItem = player.QueuedItem.Item.ID
 		player:GetData().ManifestPreventAddItem = true
 		player:FlushQueueItem()
@@ -246,7 +251,7 @@ function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 			local pedestal = Mod.Spawn.Collectible(item, pos, player)
 			optionsIndex = optionsIndex or pedestal:SetNewOptionsPickupIndex()
 			pedestal.OptionsPickupIndex = optionsIndex
-			pedestal:SetColor(MANIFEST_COLOR, 15, 1, true, false)
+			pedestal:SetColor(MANIFEST_COLOR_WHITE, 15, 1, true, false)
 			Mod.SFXMan:Play(SoundEffect.SOUND_PORTAL_SPAWN)
 			Mod:ClearTable(player_run_save.ManifestItems)
 		end

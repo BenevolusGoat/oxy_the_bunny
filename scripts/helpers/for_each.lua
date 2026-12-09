@@ -64,7 +64,7 @@ local function varSubtypeCheck(ent, variant, subtype)
 end
 
 local function forEach(ent, i, func, searchParams, variant, subtype)
-	if varSubtypeCheck(ent, variant, subtype) then
+	if varSubtypeCheck(ent, variant, subtype) and ent:Exists() then
 		local castEnt = searchParams and searchParams.EntityOnly and ent or doCast(ent)
 		if searchParams and searchParams.NPCOnly and not ent:ToNPC() then
 			castEnt = nil

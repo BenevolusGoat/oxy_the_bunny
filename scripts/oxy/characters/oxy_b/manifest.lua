@@ -1,3 +1,5 @@
+--#region Variables
+
 local Mod = OxyTheBunny
 
 local MANIFEST = {}
@@ -5,3 +7,268 @@ local MANIFEST = {}
 OxyTheBunny.Item.MANIFEST = MANIFEST
 
 MANIFEST.ID = Isaac.GetItemIdByName("Manifest")
+
+---@type {[integer]: boolean}
+local glowingCollectibles = {}
+
+local MANIFEST_COLOR = Color(1, 1, 1, 1, 1, 73/255, 179/255)
+
+--#endregion
+
+--#region Helpers
+
+---@param player EntityPlayer
+---@return Entity?
+local function tryGetTarget(player)
+	local data = Mod:GetData(player)
+	---@type EntityPtr
+	local targetItem = data.ManifestCollectibleTarget
+	return targetItem and targetItem.Ref
+end
+
+local function tryRemoveTarget(player)
+	local targetitem = tryGetTarget(player)
+	if targetitem then
+		local data = Mod:GetData(player)
+		glowingCollectibles[GetPtrHash(targetitem)] = nil
+		data.ManifestCollectibleTarget = nil
+	end
+end
+
+---@param ent Entity | Vector
+---@param offset Vector
+---@param ignoreShake? boolean
+function OxyTheBunny:GetEntityRenderPos(ent, offset, ignoreShake)
+	local pos
+	if getmetatable(ent).__type == "Vector" then
+		---@cast ent Vector
+		pos = ent
+	else
+		---@cast ent Entity
+		pos = ent.Position + ent.PositionOffset
+		if ent:ToPlayer() and Mod.Room():GetRenderMode() ~= RenderMode.RENDER_WATER_REFLECT then
+			---@cast ent EntityPlayer
+			pos = pos + ent:GetFlyingOffset()
+		end
+	end
+	local renderPos = Isaac.WorldToRenderPosition(pos) + offset
+	if ignoreShake then
+		renderPos = renderPos - Mod.Game.ScreenShakeOffset
+	end
+	return renderPos
+end
+
+---@param pos Vector
+---@return EntityPickup?
+function MANIFEST:FindClosestPedestal(pos)
+	local lowestDistance
+	local closestPedestal = nil
+	Mod.Foreach.PickupInRadius(pos, 80, function (pickup, index)
+		local pickup_save = EntitySaveStateManager.TryGetEntityData(OxyTheBunny, pickup)
+		if pickup_save and pickup_save.ManifestablePedestal
+			and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL
+			and pickup.Timeout == -1
+			and not Mod.ItemConfig:GetCollectible(pickup.SubType):HasTags(ItemConfig.TAG_QUEST)
+			and (not closestPedestal or pickup.Position:Distance(pos) < lowestDistance)
+			and not pickup:IsShopItem()
+		then
+			closestPedestal = pickup
+		end
+	end, PickupVariant.PICKUP_COLLECTIBLE)
+	return closestPedestal
+end
+
+---@param pos Vector
+---@param spawner? Entity
+function MANIFEST:SpawnManifestParticle(pos, spawner)
+	local vel = RandomVector():Resized(2 + Mod:RandomNum())
+	local particle = Mod.Spawn.Effect(EffectVariant.EMBER_PARTICLE, 0, pos, vel, spawner)
+	particle:GetSprite():SetFrame(0)
+	particle:GetSprite():Stop()
+	local colorCopy = Color(1, 1, 1, 0, MANIFEST_COLOR.RO, MANIFEST_COLOR.GO, MANIFEST_COLOR.BO)
+	particle.Color = colorCopy
+	particle:SetColor(MANIFEST_COLOR, 25, 1, true, false)
+	particle.Timeout = 25
+	particle.State = 25
+end
+
+--#endregion
+
+--#region Nearest pedestal
+
+function MANIFEST:MarkElgiblePedestals()
+	if Mod.Room():IsFirstVisit() then
+		Mod.Foreach.Pickup(function (pickup, index)
+			EntitySaveStateManager.GetEntityData(OxyTheBunny, pickup).ManifestablePedestal = true
+		end, PickupVariant.PICKUP_COLLECTIBLE)
+	end
+end
+
+Mod:AddPriorityCallback(ModCallbacks.MC_POST_NEW_ROOM, CallbackPriority.LATE, MANIFEST.MarkElgiblePedestals)
+
+function MANIFEST:SearchForCollectibleTarget(player)
+	if not player:HasCollectible(MANIFEST.ID) then return end
+	local slots = Mod:GetActiveItemSlots(player, MANIFEST.ID)
+	local fullCharge = false
+	for i, activeSlot in ipairs(slots) do
+		if Mod:CanUseActive(player, activeSlot) then
+			fullCharge = true
+			break
+		end
+	end
+	local data = Mod:GetData(player)
+	if not fullCharge then
+		tryRemoveTarget(player)
+		return
+	end
+	local item = MANIFEST:FindClosestPedestal(player.Position)
+	if not item then
+		tryRemoveTarget(player)
+		return
+	end
+	local targetItem = tryGetTarget(player)
+	if not targetItem then
+		data.ManifestCollectibleTarget = EntityPtr(item)
+		glowingCollectibles[GetPtrHash(item)] = true
+		targetItem = item
+	end
+	if GetPtrHash(targetItem) ~= GetPtrHash(item) then
+		data.ManifestCollectibleTarget:SetReference(item)
+		glowingCollectibles[GetPtrHash(item)] = true
+		glowingCollectibles[GetPtrHash(targetItem)] = nil
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, MANIFEST.SearchForCollectibleTarget)
+
+---@param player EntityPlayer
+---@param itemID CollectibleType
+function MANIFEST:StopRenderingOnRemove(player, itemID)
+	if not player:HasCollectible(itemID) then
+		Mod:ClearTable(glowingCollectibles)
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_POST_TRIGGER_COLLECTIBLE_REMOVED, MANIFEST.StopRenderingOnRemove, MANIFEST.ID)
+
+function MANIFEST:ResetOnNewRoom()
+	Mod:ClearTable(glowingCollectibles)
+end
+
+Mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, MANIFEST.ResetOnNewRoom)
+
+function MANIFEST:ManifestTargetPreRender(pedestal, offset)
+	if glowingCollectibles[GetPtrHash(pedestal)]
+		and Mod.Room():GetRenderMode() ~= RenderMode.RENDER_WATER_REFLECT
+	then
+		local renderPos = Mod:GetEntityRenderPos(pedestal, offset)
+		local sprite = pedestal:GetSprite()
+		local color = pedestal.Color
+		pedestal.Color = MANIFEST_COLOR
+		sprite:RenderLayer(1, renderPos + Vector(1, 1))
+		sprite:RenderLayer(1, renderPos + Vector(-1, 1))
+		sprite:RenderLayer(1, renderPos + Vector(1, -1))
+		sprite:RenderLayer(1, renderPos + Vector(-1, -1))
+		pedestal.Color = color
+	end
+end
+
+Mod:AddPriorityCallback(ModCallbacks.MC_PRE_PICKUP_RENDER, CallbackPriority.LATE, MANIFEST.ManifestTargetPreRender,	PickupVariant.PICKUP_COLLECTIBLE)
+
+function MANIFEST:EmitParticlesOnUpdate(pickup)
+	local pickup_save = EntitySaveStateManager.GetEntityData(OxyTheBunny, pickup)
+	if pickup_save
+		and pickup_save.ManifestablePedestal
+		and pickup.FrameCount % 6 == 0
+		and PlayerManager.AnyoneHasCollectible(MANIFEST.ID)
+	then
+		local itemSpritePos = pickup:IsShopItem() and Vector(0, -16) or Vector(0, -32)
+		local itemOffset = Vector.Zero
+		local sprite = pickup:GetSprite()
+		if sprite:IsOverlayPlaying() then
+			itemOffset = sprite:GetOverlayNullFrame("ItemOffset"):GetPos()
+		end
+		local pos = pickup.Position + pickup.PositionOffset + itemOffset + itemSpritePos
+		for i = 1, 2 do
+			MANIFEST:SpawnManifestParticle(pos, pickup)
+		end
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_POST_PICKUP_UPDATE, MANIFEST.EmitParticlesOnUpdate, PickupVariant.PICKUP_COLLECTIBLE)
+
+--#endregion
+
+--#region On Use
+
+function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
+	if Mod:HasBitFlags(flags, UseFlag.USE_CARBATTERY) then return end
+
+	local targetPedestal = tryGetTarget(player)
+	local consumedItem
+	if targetPedestal then
+		local pedestal = targetPedestal:ToPickup() ---@cast pedestal EntityPickup
+		pedestal:TriggerTheresOptionsPickup()
+		local poof = Mod.Spawn.Poof01(0, pedestal.Position)
+		poof.Color = MANIFEST_COLOR
+		consumedItem = pedestal.SubType
+		pedestal:Remove()
+	elseif player.QueuedItem.Item then
+		local poof = Mod.Spawn.Poof01(0, player.Position)
+		poof.Color = MANIFEST_COLOR
+		consumedItem = player.QueuedItem.Item.ID
+		player:GetData().ManifestPreventAddItem = true
+		player:FlushQueueItem()
+		player:GetData().ManifestPreventAddItem = false
+	end
+	local player_run_save = Mod:RunSave(player)
+	player_run_save.ManifestItems = player_run_save.ManifestItems or {}
+	if consumedItem then
+		player_run_save.ManifestItems[#player_run_save.ManifestItems+1] = consumedItem
+		Mod.SFXMan:Play(SoundEffect.SOUND_VOID_CONSUME)
+	elseif #player_run_save.ManifestItems > 0 then
+		local items = player_run_save.ManifestItems
+		local numItems = #items
+		local combinedQuality = 0
+		for _, item in ipairs(items) do
+			combinedQuality = combinedQuality + Mod.ItemConfig:GetCollectible(item).Quality
+		end
+		local room = Mod.Room()
+		local pool = Mod.Game:GetItemPool()
+		local optionsIndex
+		for i = 1, numItems do
+			local pos = room:FindFreePickupSpawnPosition(player.Position, 40, true, false)
+			local poolType = room:GetItemPool(rng:Next())
+			if poolType == -1 then
+				poolType = ItemPoolType.POOL_TREASURE
+			end
+			local item = pool:GetCollectible(poolType, true, rng:Next(), CollectibleType.COLLECTIBLE_BREAKFAST)
+			local pedestal = Mod.Spawn.Collectible(item, pos, player)
+			optionsIndex = optionsIndex or pedestal:SetNewOptionsPickupIndex()
+			pedestal.OptionsPickupIndex = optionsIndex
+			pedestal:SetColor(MANIFEST_COLOR, 15, 1, true, false)
+			Mod.SFXMan:Play(SoundEffect.SOUND_PORTAL_SPAWN)
+			Mod:ClearTable(player_run_save.ManifestItems)
+		end
+	end
+	return true
+end
+
+Mod:AddCallback(ModCallbacks.MC_USE_ITEM, MANIFEST.onItem)
+
+Mod:AddCallback(ModCallbacks.MC_PRE_ADD_COLLECTIBLE, function(_, type, charge, firstTime, slot, varData, player)
+	if player:GetData().ManifestPreventAddItem then
+		return false
+	end
+end)
+
+--#endregion
+
+--#region Lose items on damage
+
+function MANIFEST:onEntityTakeDmg(ent, damage, flags, source, damageCountdown, extraSource)
+
+end
+Mod:AddCallback(ModCallbacks.MC_POST_ENTITY_TAKE_DMG, MANIFEST.onEntityTakeDmg)
+
+--#endregion

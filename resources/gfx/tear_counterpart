@@ -1,0 +1,10 @@
+<AnimatedActor>
+    <Info CreatedBy="robot" CreatedOn="12/08/2026 07:26:23 PM" Fps="30" Version="0"/>
+    <Content>
+        <Spritesheets/>
+        <Layers/>
+        <Nulls/>
+        <Events/>
+    </Content>
+    <Animations DefaultAnimation=""/>
+</AnimatedActor>

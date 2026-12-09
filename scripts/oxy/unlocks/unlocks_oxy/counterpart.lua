@@ -34,9 +34,12 @@ function COUNTERPART:FireOOBTear(player, ent)
 	color.A = 0
 	tear:SetColor(color, 15, 1, true, false)
 	tear.CollisionDamage = tear.CollisionDamage / 2
+	tear.FallingAcceleration = -0.05
 	tear:ResetSpriteScale(true)
 	tear:AddTearFlags(TearFlags.TEAR_SPECTRAL | TearFlags.TEAR_HOMING)
 	tear:AddVelocity((ent.Position - pos):Resized(20))
+	tear:GetSprite():Load("gfx/tear_counterpart.anm2", true)
+	tear:GetSprite():Play("Idle")
 	Mod:GetData(tear).CounterpartTear = true
 end
 

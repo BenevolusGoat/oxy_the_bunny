@@ -34,6 +34,12 @@ Mod.LoopInclude(oxy_b, prefix .. "oxy_b")
 
 --#endregion
 
+local misc = {
+	"cassette_tape"
+}
+
+Mod.LoopInclude(misc, prefix .. "misc")
+
 Mod.Include("scripts.oxy.unlocks.unlock_table")
 Mod.Include("scripts.oxy.unlocks.unlock_tracker_marks")
 Mod.Include("scripts.oxy.unlocks.unlock_tracker_misc")

@@ -42,12 +42,12 @@ OxyTheBunny.CompletionMarkToAchievement.OXY = {
 	[CompletionType.BOSS_RUSH] = Mod.Item.BUNNY_EARS.ACHIEVEMENT,
 	[CompletionType.BLUE_BABY] = Mod.Item.MUTUS_LIBER.ACHIEVEMENT,
 	[CompletionType.LAMB] = Mod.Trinket.TUFT_OF_FUR.ACHIEVEMENT,
-	--[CompletionType.MEGA_SATAN] = Mod.Item.MECHANICAL_EYE.ACHIEVEMENT,
-	--[CompletionType.ULTRA_GREED] = Mod.Trinket.INFESTED_PENNY.ACHIEVEMENT,
+	--[CompletionType.MEGA_SATAN] = ,
+	--[CompletionType.ULTRA_GREED] = ,
 	[CompletionType.HUSH] = Mod.Item.COUNTERPART.ACHIEVEMENT,
 	[CompletionType.ULTRA_GREEDIER] = Mod.Trinket.FOUR_LEAF_CLOVER.ACHIEVEMENT,
 	[CompletionType.DELIRIUM] = Mod.Item.CHAINSAW.ACHIEVEMENT,
-	--[CompletionType.MOTHER] = Mod.Item.YARN_HEART.ACHIEVEMENT,
+	--[CompletionType.MOTHER] = ,
 	[CompletionType.BEAST] = Mod.Item.SANCTUARY.ACHIEVEMENT,
 	[CompletionType.TAINTED] = Mod.Character.OXY_B.ACHIEVEMENT
 }
@@ -59,15 +59,15 @@ OxyTheBunny.PlayerTypeToCompletionTable[Mod.PlayerType.OXY] = Mod.CompletionMark
 
 OxyTheBunny.Card.SOUL_OF_OXY.ACHIEVEMENT = achievement("Soul of Oxy")
 OxyTheBunny.Trinket.PASSAGE.ACHIEVEMENT = achievement("Passage")
+--[[ Mega Satan Unlock Here ]]
 OxyTheBunny.Card.STEEL_CARD.ACHIEVEMENT = achievement("Steel Card")
---[[ Greed Mode Unlock Here ]]
 OxyTheBunny.Item.MANIFEST.ACHIEVEMENT = achievement("Manifest")
 OxyTheBunny.Trinket.WHITE_PETAL.ACHIEVEMENT = achievement("White Petal")
 OxyTheBunny.Item.RED_KEYCHAIN.ACHIEVEMENT = achievement("Red Keychain")
 
 OxyTheBunny.CompletionMarkToAchievement.OXY_B = {
-	[CompletionType.MEGA_SATAN] = Mod.Card.STEEL_CARD.ACHIEVEMENT,
-	--[CompletionType.ULTRA_GREEDIER] = Mod.Card.MERGED_CARD.ACHIEVEMENT,
+	--[CompletionType.MEGA_SATAN] = ,
+	[CompletionType.ULTRA_GREEDIER] = Mod.Card.STEEL_CARD.ACHIEVEMENT,
 	[CompletionType.DELIRIUM] = Mod.Item.MANIFEST.ACHIEVEMENT,
 	[CompletionType.MOTHER] = Mod.Trinket.WHITE_PETAL.ACHIEVEMENT,
 	[CompletionType.BEAST] = Mod.Item.RED_KEYCHAIN.ACHIEVEMENT,

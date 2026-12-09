@@ -1,4 +1,5 @@
 <pocketitems>
-	<card type="card" pickup="847" description="Multiplier" hud="Steel Card" name="Steel Card" achievement="Steel Card" mimiccharge="6" />
+	<card type="card" pickup="847" description="Multiplier" hud="Steel Card" name="Steel Card" achievement="Steel Card" mimiccharge="4" />
 	<card type="rune" pickup="848" description="Saw it off" hud="Soul of Oxy" name="Soul of Oxy" achievement="Soul of Oxy" mimiccharge="6" />
+	<card type="object" pickup="849" description="Rewind" hud="Cassette Tape" name="Cassette Tape" achievement="Cassette Tape" />
 </pocketitems>

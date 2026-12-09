@@ -13,6 +13,9 @@
     <entity id="5" variant="300" name="Soul of Oxy" anm2path="pickup_soul_of_oxy.anm2" subtype="848"
 		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
     </entity>
+    <entity id="5" variant="300" name="Cassette Tape" anm2path="pickup_cassette_tape.anm2" subtype="849"
+		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
+    </entity>
 	<entity id="3" variant="3785" name="Red Keychain" anm2path="familiar_red_keychain.anm2"
 		friction="1" collisionMass="3" collisionRadius="13" numGridCollisionPoints="12" shadowSize="11"
 		tags="cansacrifice">

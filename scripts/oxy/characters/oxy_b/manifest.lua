@@ -186,6 +186,7 @@ function MANIFEST:EmitParticlesOnUpdate(pickup)
 		and pickup_save.ManifestablePedestal
 		and pickup.FrameCount % 6 == 0
 		and PlayerManager.AnyoneHasCollectible(MANIFEST.ID)
+		and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL
 	then
 		local itemSpritePos = pickup:IsShopItem() and Vector(0, -16) or Vector(0, -32)
 		local itemOffset = Vector.Zero

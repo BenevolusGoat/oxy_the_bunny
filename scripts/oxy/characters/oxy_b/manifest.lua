@@ -14,6 +14,17 @@ local glowingCollectibles = {}
 local MANIFEST_COLOR_BLACK = Color(0, 0, 0, 1, 1, 73/255, 179/255)
 local MANIFEST_COLOR_WHITE = Color(1, 1, 1, 1, 1, 73/255, 179/255)
 
+MANIFEST.QUALITY_UP_CHANCE = {
+	[0] = 0.7,
+	[1] = 0.5,
+	[2] = 0.4,
+	[3] = 0.3,
+	[4] = 0,
+}
+
+local NUM_ATTEMPTS = 50
+MANIFEST.ABSORB_DISTANCE = 100
+
 --#endregion
 
 --#region Helpers
@@ -64,7 +75,7 @@ end
 function MANIFEST:FindClosestPedestal(pos)
 	local lowestDistance
 	local closestPedestal = nil
-	Mod.Foreach.PickupInRadius(pos, 80, function (pickup, index)
+	Mod.Foreach.PickupInRadius(pos, MANIFEST.ABSORB_DISTANCE, function (pickup, index)
 		local pickup_save = EntitySaveStateManager.TryGetEntityData(OxyTheBunny, pickup)
 		if pickup_save and pickup_save.ManifestablePedestal
 			and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL
@@ -103,7 +114,11 @@ end
 function MANIFEST:MarkElgiblePedestals()
 	if Mod.Room():IsFirstVisit() then
 		Mod.Foreach.Pickup(function (pickup, index)
-			EntitySaveStateManager.GetEntityData(OxyTheBunny, pickup).ManifestablePedestal = true
+			if pickup:CanReroll()
+				and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL
+			then
+				Mod:RoomSave(pickup).ManifestablePedestal = true
+			end
 		end, PickupVariant.PICKUP_COLLECTIBLE)
 	end
 end
@@ -181,7 +196,7 @@ end
 Mod:AddCallback(ModCallbacks.MC_POST_PICKUP_RENDER, MANIFEST.ManifestTargetPreRender,	PickupVariant.PICKUP_COLLECTIBLE)
 
 function MANIFEST:EmitParticlesOnUpdate(pickup)
-	local pickup_save = EntitySaveStateManager.GetEntityData(OxyTheBunny, pickup)
+	local pickup_save = EntitySaveStateManager.TryGetEntityData(OxyTheBunny, pickup)
 	if pickup_save
 		and pickup_save.ManifestablePedestal
 		and pickup.FrameCount % 6 == 0
@@ -207,6 +222,31 @@ Mod:AddCallback(ModCallbacks.MC_POST_PICKUP_UPDATE, MANIFEST.EmitParticlesOnUpda
 
 --#region On Use
 
+---@param player EntityPlayer
+---@param rng RNG
+---@param poolType ItemPoolType
+local function getManifestItem(player, rng, poolType)
+	local pool = Mod.Game:GetItemPool()
+	local item = pool:GetCollectible(poolType, false, rng:Next(), CollectibleType.COLLECTIBLE_BREAKFAST)
+	local itemConfig = Mod.ItemConfig:GetCollectible(item)
+	local quality = Mod:Clamp(itemConfig.Quality, 0, 4)
+	local chance = MANIFEST.QUALITY_UP_CHANCE[quality]
+	local targetQuality = quality
+	if player:GetPlayerType() == Mod.PlayerType.OXY_B and rng:RandomFloat() < chance then
+		Mod:DebugLog("You got a better quality item! Up from " .. targetQuality .. " to " .. targetQuality + 1)
+		Mod:DebugLog("Original item was", itemConfig.Name)
+		targetQuality = targetQuality + 1
+	end
+	local attempts = 0
+	while attempts < NUM_ATTEMPTS and Mod.ItemConfig:GetCollectible(item).Quality ~= targetQuality do
+		item = pool:GetCollectible(poolType, false, rng:Next(), CollectibleType.COLLECTIBLE_BREAKFAST)
+		attempts = attempts + 1
+	end
+
+	pool:RemoveCollectible(item)
+	return item
+end
+
 function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 	if Mod:HasBitFlags(flags, UseFlag.USE_CARBATTERY) then return end
 
@@ -228,33 +268,26 @@ function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 		player:GetData().ManifestPreventAddItem = false
 	end
 	local player_run_save = Mod:RunSave(player)
-	player_run_save.ManifestItems = player_run_save.ManifestItems or {}
 	if consumedItem then
-		player_run_save.ManifestItems[#player_run_save.ManifestItems+1] = consumedItem
+		player_run_save.ManifestItems = (player_run_save.ManifestItems or 0) + 1
 		Mod.SFXMan:Play(SoundEffect.SOUND_VOID_CONSUME)
-	elseif #player_run_save.ManifestItems > 0 then
+	elseif (player_run_save.ManifestItems or 0) > 0 then
 		local items = player_run_save.ManifestItems
-		local numItems = #items
-		local combinedQuality = 0
-		for _, item in ipairs(items) do
-			combinedQuality = combinedQuality + Mod.ItemConfig:GetCollectible(item).Quality
-		end
 		local room = Mod.Room()
-		local pool = Mod.Game:GetItemPool()
 		local optionsIndex
-		for i = 1, numItems do
+		for i = 1, items do
 			local pos = room:FindFreePickupSpawnPosition(player.Position, 40, true, false)
 			local poolType = room:GetItemPool(rng:Next())
 			if poolType == -1 then
 				poolType = ItemPoolType.POOL_TREASURE
 			end
-			local item = pool:GetCollectible(poolType, true, rng:Next(), CollectibleType.COLLECTIBLE_BREAKFAST)
+			local item = getManifestItem(player, rng, poolType)
 			local pedestal = Mod.Spawn.Collectible(item, pos, player)
 			optionsIndex = optionsIndex or pedestal:SetNewOptionsPickupIndex()
 			pedestal.OptionsPickupIndex = optionsIndex
 			pedestal:SetColor(MANIFEST_COLOR_WHITE, 15, 1, true, false)
 			Mod.SFXMan:Play(SoundEffect.SOUND_PORTAL_SPAWN)
-			Mod:ClearTable(player_run_save.ManifestItems)
+			player_run_save.ManifestItems = 0
 		end
 	end
 	return true
@@ -273,8 +306,14 @@ end)
 --#region Lose items on damage
 
 function MANIFEST:onEntityTakeDmg(ent, damage, flags, source, damageCountdown, extraSource)
-
+	local player = ent:ToPlayer()
+	if not player or not player:HasCollectible(MANIFEST.ID) then return end
+	local player_run_save = Mod:TryGetRunSave(player)
+	if player_run_save and (player_run_save.ManifestItems or 0) > 0 then
+		player_run_save.ManifestItems = player_run_save.ManifestItems - 1
+	end
 end
-Mod:AddCallback(ModCallbacks.MC_POST_ENTITY_TAKE_DMG, MANIFEST.onEntityTakeDmg)
+
+Mod:AddCallback(ModCallbacks.MC_POST_ENTITY_TAKE_DMG, MANIFEST.onEntityTakeDmg, EntityType.ENTITY_PLAYER)
 
 --#endregion

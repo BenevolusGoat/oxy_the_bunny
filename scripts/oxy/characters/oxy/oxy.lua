@@ -20,6 +20,14 @@ function OXY:OxyHasBirthright(player)
 	return OXY:IsOxy(player) and player:HasCollectible(CollectibleType.COLLECTIBLE_BIRTHRIGHT)
 end
 
+function OXY:OnInit(player)
+	if OXY:IsOxy(player) and Mod.PersistGameData:Unlocked(OXY.ACHIEVEMENT_KEY) then
+		player:AddKeys(1)
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_PLAYER_INIT_POST_LEVEL_INIT_STATS, OXY.OnInit, Mod.PlayerType.OXY)
+
 ---@param player EntityPlayer
 ---@param tearParams TearParams
 function OXY:CharmChance(player, tearParams)

@@ -13,7 +13,10 @@ local oxy = {
 	"sanctuary",
 	"tuft_of_fur",
 	"mutus_liber",
-	"narcolepsy"
+	"narcolepsy",
+	"ophanim",
+	"gateway",
+	"cassette_tape"
 }
 
 Mod.LoopInclude(oxy, prefix .. "oxy")
@@ -33,12 +36,6 @@ local oxy_b = {
 Mod.LoopInclude(oxy_b, prefix .. "oxy_b")
 
 --#endregion
-
-local misc = {
-	"cassette_tape"
-}
-
-Mod.LoopInclude(misc, prefix .. "misc")
 
 Mod.Include("scripts.oxy.unlocks.unlock_table")
 Mod.Include("scripts.oxy.unlocks.unlock_tracker_marks")

@@ -4,18 +4,13 @@ local function achievement(str)
 	return Isaac.GetAchievementIdByName(str)
 end
 
----@alias CompletionTable {[CompletionType|OxyCompletionType]: Achievement}
+---@alias CompletionTable {[CompletionType]: Achievement}
 
 ---@type {[string]: CompletionTable}
 OxyTheBunny.CompletionMarkToAchievement = {}
 
 ---@type {[PlayerType]: CompletionTable}
 OxyTheBunny.PlayerTypeToCompletionTable = {}
-
----@enum OxyCompletionType
-OxyTheBunny.CompletionType = {
-	ALL = 18
-}
 
 --#region Oxy
 
@@ -26,13 +21,14 @@ OxyTheBunny.Item.BODYSUIT.ACHIEVEMENT = achievement("Bodysuit")
 OxyTheBunny.Item.BUNNY_EARS.ACHIEVEMENT = achievement("Bunny Ears")
 OxyTheBunny.Item.MUTUS_LIBER.ACHIEVEMENT = achievement("Mutus Liber")
 OxyTheBunny.Trinket.TUFT_OF_FUR.ACHIEVEMENT = achievement("Tuft of Fur")
---[[ Mega Satan Unlock Here ]]
---[[ Greed Mode Unlock Here ]]
+OxyTheBunny.Card.CASSETTE_TAPE.ACHIEVEMENT = achievement("Cassette Tape")
+OxyTheBunny.Character.OXY.ACHIEVEMENT_KEY = achievement('Oxy now holds... "a Key!"')
 OxyTheBunny.Item.COUNTERPART.ACHIEVEMENT = achievement("The Counterpart")
 OxyTheBunny.Trinket.FOUR_LEAF_CLOVER.ACHIEVEMENT = achievement("Four Leaf Clover")
-OxyTheBunny.Item.CHAINSAW.ACHIEVEMENT = achievement("Chainsaw")
+OxyTheBunny.Item.OPHANIM.ACHIEVEMENT = achievement("Ophanim")
 --[[ Mother Unlock Here ]]
 OxyTheBunny.Item.SANCTUARY.ACHIEVEMENT = achievement("Sanctuary")
+OxyTheBunny.Item.CHAINSAW.ACHIEVEMENT = achievement("Chainsaw")
 OxyTheBunny.Character.OXY_B.ACHIEVEMENT = achievement("The Inhabited")
 
 OxyTheBunny.CompletionMarkToAchievement.OXY = {
@@ -42,14 +38,15 @@ OxyTheBunny.CompletionMarkToAchievement.OXY = {
 	[CompletionType.BOSS_RUSH] = Mod.Item.BUNNY_EARS.ACHIEVEMENT,
 	[CompletionType.BLUE_BABY] = Mod.Item.MUTUS_LIBER.ACHIEVEMENT,
 	[CompletionType.LAMB] = Mod.Trinket.TUFT_OF_FUR.ACHIEVEMENT,
-	--[CompletionType.MEGA_SATAN] = ,
-	--[CompletionType.ULTRA_GREED] = ,
+	[CompletionType.MEGA_SATAN] = Mod.Card.CASSETTE_TAPE.ACHIEVEMENT,
+	[CompletionType.ULTRA_GREED] = Mod.Character.OXY.ACHIEVEMENT_KEY,
 	[CompletionType.HUSH] = Mod.Item.COUNTERPART.ACHIEVEMENT,
 	[CompletionType.ULTRA_GREEDIER] = Mod.Trinket.FOUR_LEAF_CLOVER.ACHIEVEMENT,
-	[CompletionType.DELIRIUM] = Mod.Item.CHAINSAW.ACHIEVEMENT,
-	--[CompletionType.MOTHER] = ,
+	[CompletionType.DELIRIUM] = Mod.Item.OPHANIM.ACHIEVEMENT,
+	[CompletionType.MOTHER] = Mod.Item.GATEWAY.ACHIEVEMENT,
 	[CompletionType.BEAST] = Mod.Item.SANCTUARY.ACHIEVEMENT,
-	[CompletionType.TAINTED] = Mod.Character.OXY_B.ACHIEVEMENT
+	[CompletionType.TAINTED] = Mod.Character.OXY_B.ACHIEVEMENT,
+	[CompletionType.HARD_MARKS] = Mod.Item.CHAINSAW.ACHIEVEMENT
 }
 OxyTheBunny.PlayerTypeToCompletionTable[Mod.PlayerType.OXY] = Mod.CompletionMarkToAchievement.OXY
 

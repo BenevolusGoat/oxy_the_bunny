@@ -39,8 +39,8 @@ function OxyTheBunny:TryUnlockCompletionMark(playerType, completionType)
 		local result = persistGameData:TryUnlock(achievement)
 
 		local completionTable = Mod.PlayerTypeToCompletionTable[playerType]
-		if Isaac.AllMarksFilled(playerType) == 2 and completionTable[Mod.CompletionType.ALL] then
-			persistGameData:TryUnlock(completionTable[Mod.CompletionType.ALL])
+		if Isaac.AllMarksFilled(playerType) == 2 and completionTable[CompletionType.HARD_MARKS] then
+			persistGameData:TryUnlock(completionTable[CompletionType.HARD_MARKS])
 		end
 		return result
 	end

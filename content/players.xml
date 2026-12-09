@@ -2,7 +2,7 @@
          portraitroot="gfx/ui/stage/"
          nameimageroot="gfx/ui/boss/">
 	<player name="Oxy" skin="character_01_oxy.png" costumeSuffix="oxy" skinColor="0" modcostume="0"
-		hp="2" armor="2" keys="1"
+		hp="2" armor="2"
 		speedmodifier="0.2" luckmodifier="1"
 		pocketActive="Holster" items="282"
 		nameimage="playername_oxy.png" extraportrait="extraportrait_oxy.anm2"

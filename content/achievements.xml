@@ -34,14 +34,15 @@
 	<achievement name="Bunny Ears" gfx="achievement_bunny_ears.png" />
 	<achievement name="Mutus Liber" gfx="achievement_mutus_liber.png" />
 	<achievement name="Tuft of Fur" gfx="achievement_tuft_of_fur.png" />
-	<!-- Mega Satan Unlock -->
-	<!-- Greed Mode Unlock -->
+	<achievement name="Cassette Tape" gfx="achievement_cassette_tape.png" />
+	<achievement name='Oxy now holds... "a Key!"' gfx="achievement_oxy_now_holds_a_key.png"/>
 	<achievement name="The Counterpart" gfx="achievement_counterpart.png" />
 	<achievement name="Four Leaf Clover" gfx="achievement_four_leaf_clover.png" />
-	<achievement name="Chainsaw" gfx="achievement_chainsaw.png" />
-	<!-- Mother Unlock -->
+	<achievement name="Ophanim" gfx="achievement_ophanim.png" />
+	<achievement name="Gateway" gfx="achievement_gateway.png" />
 	<achievement name="Sanctuary" gfx="achievement_sanctuary.png" />
 	<achievement name="The Inhabited" gfx="achievement_tainted_oxy.png" />
+	<achievement name="Chainsaw" gfx="achievement_chainsaw.png" />
 
 	<!-- Tainted Oxy -->
 	<achievement name="Soul of Oxy" gfx="achievement_soul_of_oxy.png" />
@@ -50,9 +51,6 @@
 	<achievement name="Manfiest" gfx="achievement_manifest.png" />
 	<achievement name="White Petal" gfx="achievement_white_petal.png" />
 	<achievement name="Red Keychain" gfx="achievement_red_keychain.png" />
-
-	<!-- Misc -->
-	<achievement name="Cassette Tape" gfx="achievement_cassette_tape.png" />
 
 	<achievement name="Oxy Full Completion" gfx="achievement_oxy_thanks.png" />
 </achievements>

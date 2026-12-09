@@ -128,7 +128,6 @@ local helpers = {
 	"stats_util",
 	"proximity",
 	"npc_util",
-	"pickups_helper",
 	"hud_helper",
 }
 

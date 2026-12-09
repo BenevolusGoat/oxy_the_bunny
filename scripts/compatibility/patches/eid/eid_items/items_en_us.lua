@@ -42,8 +42,8 @@ return function(modifiers)
 			"Enables Oxy to freely switch between the Chainsaw and normal tears"
 			}
 		},
-		[Item.HYPERSOMNIA.ID] = {
-			Name = "Hypersomnia",
+		[Item.NARCOLEPSY.ID] = {
+			Name = "Narcolepsy",
 			Description = {
 			"{{CurseDarkness}} Every floor except Home is given Curse of Darkness",
 			"#{{IsaacsRoom}} An unlocked clean bedroom will generate on every floor whenever possible",

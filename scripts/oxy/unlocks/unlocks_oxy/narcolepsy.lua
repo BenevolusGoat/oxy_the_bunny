@@ -2,20 +2,20 @@
 
 local Mod = OxyTheBunny
 
-local HYPERSOMNIA = {}
+local NARCOLEPSY = {}
 
-OxyTheBunny.Item.HYPERSOMNIA = HYPERSOMNIA
+OxyTheBunny.Item.NARCOLEPSY = NARCOLEPSY
 
-HYPERSOMNIA.ID = Isaac.GetItemIdByName("Hypersomnia")
-HYPERSOMNIA.TEMP_POOL_ITEM = {
-	itemID = HYPERSOMNIA.ID,
-	name = "Hypersomnia",
+NARCOLEPSY.ID = Isaac.GetItemIdByName("Narcolepsy")
+NARCOLEPSY.TEMP_POOL_ITEM = {
+	itemID = NARCOLEPSY.ID,
+	name = "Narcolepsy",
 	weight = 0.2,
 	decreaseBy = 0.2,
 	removeOn = 0.1
 }
 
-HYPERSOMNIA.BLOCKED_STAGES = Mod:Set({
+NARCOLEPSY.BLOCKED_STAGES = Mod:Set({
 	LevelStage.STAGE4_3, --Blue Womb
 	LevelStage.STAGE7, --Void
 	LevelStage.STAGE8, --Home
@@ -26,52 +26,52 @@ HYPERSOMNIA.BLOCKED_STAGES = Mod:Set({
 --#region Darkness
 
 ---@param curses integer
-function HYPERSOMNIA:CurseOfDarkness(curses)
-	if PlayerManager.AnyoneHasCollectible(HYPERSOMNIA.ID)
+function NARCOLEPSY:CurseOfDarkness(curses)
+	if PlayerManager.AnyoneHasCollectible(NARCOLEPSY.ID)
 		and not Mod.Game:IsGreedMode()
-		and not HYPERSOMNIA.BLOCKED_STAGES[Mod.Level():GetStage()]
+		and not NARCOLEPSY.BLOCKED_STAGES[Mod.Level():GetStage()]
 	then
 		return Mod:AddBitFlags(curses, LevelCurse.CURSE_OF_DARKNESS)
 	end
 end
 
-Mod:AddCallback(ModCallbacks.MC_POST_CURSE_EVAL, HYPERSOMNIA.CurseOfDarkness)
+Mod:AddCallback(ModCallbacks.MC_POST_CURSE_EVAL, NARCOLEPSY.CurseOfDarkness)
 
 --#endregion
 
---#region Hypersomnia in all pools during Curse of Darkness
+--#region Narcolepsy in all pools during Curse of Darkness
 
-local tempHypersomniaActive = false
+local tempNarcolepsyActive = false
 
-function HYPERSOMNIA:InsertIntoPoolDuringDarkness()
+function NARCOLEPSY:InsertIntoPoolDuringDarkness()
 	local itemPool = Mod.Game:GetItemPool()
 	local curses = Mod.Level():GetCurses()
-	if not itemPool:CanSpawnCollectible(HYPERSOMNIA.ID, false) then return end
+	if not itemPool:CanSpawnCollectible(NARCOLEPSY.ID, false) then return end
 	if Mod:HasBitFlags(curses, LevelCurse.CURSE_OF_DARKNESS)
-		and not tempHypersomniaActive
+		and not tempNarcolepsyActive
 	then
 		for poolType = 0, itemPool:GetNumItemPools() - 1 do
-			itemPool:AddTemporaryCollectible(poolType, HYPERSOMNIA.TEMP_POOL_ITEM)
+			itemPool:AddTemporaryCollectible(poolType, NARCOLEPSY.TEMP_POOL_ITEM)
 		end
-		tempHypersomniaActive = true
+		tempNarcolepsyActive = true
 	elseif not Mod:HasBitFlags(curses, LevelCurse.CURSE_OF_DARKNESS)
-		and tempHypersomniaActive
+		and tempNarcolepsyActive
 	then
 		for poolType = 0, itemPool:GetNumItemPools() - 1 do
-			itemPool:RemoveTemporaryCollectible(poolType, HYPERSOMNIA.TEMP_POOL_ITEM)
+			itemPool:RemoveTemporaryCollectible(poolType, NARCOLEPSY.TEMP_POOL_ITEM)
 		end
-		tempHypersomniaActive = false
+		tempNarcolepsyActive = false
 	end
 end
 
-Mod:AddCallback(ModCallbacks.MC_POST_UPDATE, HYPERSOMNIA.InsertIntoPoolDuringDarkness)
+Mod:AddCallback(ModCallbacks.MC_POST_UPDATE, NARCOLEPSY.InsertIntoPoolDuringDarkness)
 
 --#endregion
 
 --#region Sleeping in bed
 
-function HYPERSOMNIA:PostBedSleep()
-	if PlayerManager.AnyoneHasCollectible(HYPERSOMNIA.ID) then
+function NARCOLEPSY:PostBedSleep()
+	if PlayerManager.AnyoneHasCollectible(NARCOLEPSY.ID) then
 		local floor_save = Mod:FloorSave()
 		Mod.Level():RemoveCurses(LevelCurse.CURSE_OF_DARKNESS)
 		floor_save.BedsSlept = (floor_save.BedsSlept or 0) + 1
@@ -82,7 +82,7 @@ function HYPERSOMNIA:PostBedSleep()
 end
 
 ---@diagnostic disable-next-line: undefined-field
-Mod:AddPriorityCallback(ModCallbacks.MC_PRE_TRIGGER_BED_SLEEP_EFFECT, CallbackPriority.LATE, HYPERSOMNIA.PostBedSleep)
+Mod:AddPriorityCallback(ModCallbacks.MC_PRE_TRIGGER_BED_SLEEP_EFFECT, CallbackPriority.LATE, NARCOLEPSY.PostBedSleep)
 
 --#endregion
 
@@ -90,13 +90,13 @@ Mod:AddPriorityCallback(ModCallbacks.MC_PRE_TRIGGER_BED_SLEEP_EFFECT, CallbackPr
 
 ---@param player EntityPlayer
 ---@param value number
-function HYPERSOMNIA:DamageBonus(player, stat, value)
-	if player:HasCollectible(HYPERSOMNIA.ID) then
+function NARCOLEPSY:DamageBonus(player, stat, value)
+	if player:HasCollectible(NARCOLEPSY.ID) then
 		return value + (Mod:FloorSave().BedsSlept or 0)
 	end
 end
 
-Mod:AddCallback(ModCallbacks.MC_EVALUATE_STAT, HYPERSOMNIA.DamageBonus, EvaluateStatStage.DAMAGE_UP)
+Mod:AddCallback(ModCallbacks.MC_EVALUATE_STAT, NARCOLEPSY.DamageBonus, EvaluateStatStage.DAMAGE_UP)
 
 --#endregion
 
@@ -429,26 +429,26 @@ end
 
 --#region Spawn Bedroom
 
-function HYPERSOMNIA:OnNewLevel()
+function NARCOLEPSY:OnNewLevel()
 	local stage = Mod.Level():GetStage()
-	if PlayerManager.AnyoneHasCollectible(HYPERSOMNIA.ID)
+	if PlayerManager.AnyoneHasCollectible(NARCOLEPSY.ID)
 		and not Mod.Game:IsGreedMode()
-		and not HYPERSOMNIA.BLOCKED_STAGES[stage]
+		and not NARCOLEPSY.BLOCKED_STAGES[stage]
 	then
-		for i = 1, PlayerManager.GetNumCollectibles(HYPERSOMNIA.ID) do
+		for i = 1, PlayerManager.GetNumCollectibles(NARCOLEPSY.ID) do
 			RoomGenHelper:AddRoom(RoomType.ROOM_ISAACS)
 		end
 	end
 end
 
-Mod:AddCallback(ModCallbacks.MC_POST_NEW_LEVEL, HYPERSOMNIA.OnNewLevel)
+Mod:AddCallback(ModCallbacks.MC_POST_NEW_LEVEL, NARCOLEPSY.OnNewLevel)
 
 --#endregion
 
 --#region Unlock Bedroom door for free
 
-function HYPERSOMNIA:TryOpenBedroomDoor()
-	if PlayerManager.AnyoneHasCollectible(HYPERSOMNIA.ID) then
+function NARCOLEPSY:TryOpenBedroomDoor()
+	if PlayerManager.AnyoneHasCollectible(NARCOLEPSY.ID) then
 		Mod.Foreach.Player(function(player, index)
 			player:AddCacheFlags(CacheFlag.CACHE_DAMAGE, true)
 		end)
@@ -465,6 +465,6 @@ function HYPERSOMNIA:TryOpenBedroomDoor()
 	end
 end
 
-Mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, HYPERSOMNIA.TryOpenBedroomDoor)
+Mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, NARCOLEPSY.TryOpenBedroomDoor)
 
 --#endregion

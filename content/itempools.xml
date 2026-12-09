@@ -5,7 +5,7 @@
 		<Item Name="The Counterpart" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 		<Item Name="Chainsaw" Weight="0.2" DecreaseBy="0.2" RemoveOn="0.1"/>
 		<Item Name="Red Keychain" Weight="0.2" DecreaseBy="0.2" RemoveOn="0.1"/>
-		<Item Name="Hypersomnia" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
+		<Item Name="Narcolepsy" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 		<Item Name="Mutus Liber" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 	</Pool>
 	<Pool Name="shop">
@@ -36,7 +36,7 @@
 	</Pool>
 	<Pool Name="curse">
 		<Item Name="Red Keychain" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
-		<Item Name="Hypersomnia" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
+		<Item Name="Narcolepsy" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 	</Pool>
 	<Pool Name="keyMaster">
 		<Item Name="Red Keychain" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>

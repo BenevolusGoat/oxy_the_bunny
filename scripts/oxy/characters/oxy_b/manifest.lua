@@ -260,7 +260,7 @@ function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 	return true
 end
 
-Mod:AddCallback(ModCallbacks.MC_USE_ITEM, MANIFEST.onItem)
+Mod:AddCallback(ModCallbacks.MC_USE_ITEM, MANIFEST.onItem, MANIFEST.ID)
 
 Mod:AddCallback(ModCallbacks.MC_PRE_ADD_COLLECTIBLE, function(_, type, charge, firstTime, slot, varData, player)
 	if player:GetData().ManifestPreventAddItem then

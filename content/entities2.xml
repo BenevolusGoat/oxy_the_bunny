@@ -20,4 +20,10 @@
 		friction="1" collisionMass="3" collisionRadius="13" numGridCollisionPoints="12" shadowSize="11"
 		tags="cansacrifice">
 	</entity>
+	<entity id="3" variant="238" subtype="3784" name="Ophanim (Weapon Helper)" anm2path="003.238_blood baby.anm2"
+		friction="1">
+    </entity>
+	<entity id="3" variant="3786" name="Ophanim" anm2path="familiar_ophanim.anm2"
+		friction="1" collisionMass="3" collisionRadius="8" numGridCollisionPoints="12" collisionInterval="7" collisionDamage="3" shadowSize="14">
+    </entity>
 </entities>

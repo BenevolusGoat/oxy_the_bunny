@@ -129,6 +129,7 @@ local helpers = {
 	"proximity",
 	"npc_util",
 	"hud_helper",
+	"misc_util"
 }
 
 local tools = {

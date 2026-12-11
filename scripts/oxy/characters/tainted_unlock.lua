@@ -11,7 +11,7 @@ local function checkOxyTaintedLocked()
 end
 
 function TAINTED_UNLOCK:OnSlotSpawn(entType, variant, subtype, grid, seed)
-	local level = Mod.Level()
+	local level = Mod.Level
 	if level:GetStage() == LevelStage.STAGE8 --Home
 		and level:GetCurrentRoomIndex() == 94 --Closet
 		and entType == EntityType.ENTITY_SLOT

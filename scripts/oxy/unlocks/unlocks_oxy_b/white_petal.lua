@@ -12,7 +12,7 @@ WHITE_PETAL.ANGEL_CHANCE = 0.2
 function WHITE_PETAL:ReplaceAngelRooms(targetIdx, dimension)
 	if targetIdx ~= GridRooms.ROOM_DEVIL_IDX then return end
 	--Room is initialized by the time the game targets the room to transition into
-	local roomDesc = Mod.Level():GetRoomByIdx(targetIdx, dimension)
+	local roomDesc = Mod.Level:GetRoomByIdx(targetIdx, dimension)
 	if roomDesc.Data.Type == RoomType.ROOM_ANGEL
 		and roomDesc.VisitedCount == 0
 		and roomDesc.Data.Subtype ~= 55
@@ -39,7 +39,7 @@ Mod:AddCallback(ModCallbacks.MC_PRE_CHANGE_ROOM, WHITE_PETAL.ReplaceAngelRooms)
 
 function WHITE_PETAL:AddAngelChanceOnNewLevel()
 	if PlayerManager.AnyoneHasTrinket(WHITE_PETAL.ID) then
-		Mod.Level():AddAngelRoomChance(WHITE_PETAL.ANGEL_CHANCE)
+		Mod.Level:AddAngelRoomChance(WHITE_PETAL.ANGEL_CHANCE)
 	end
 end
 
@@ -47,9 +47,9 @@ Mod:AddCallback(ModCallbacks.MC_POST_NEW_LEVEL, WHITE_PETAL.AddAngelChanceOnNewL
 
 function WHITE_PETAL:UpdateAngelChance()
 	if PlayerManager.AnyoneHasTrinket(WHITE_PETAL.ID) then
-		Mod.Level():AddAngelRoomChance(WHITE_PETAL.ANGEL_CHANCE)
+		Mod.Level:AddAngelRoomChance(WHITE_PETAL.ANGEL_CHANCE)
 	else
-		Mod.Level():AddAngelRoomChance(-WHITE_PETAL.ANGEL_CHANCE)
+		Mod.Level:AddAngelRoomChance(-WHITE_PETAL.ANGEL_CHANCE)
 	end
 end
 

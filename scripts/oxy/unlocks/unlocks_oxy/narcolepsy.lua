@@ -29,7 +29,7 @@ NARCOLEPSY.BLOCKED_STAGES = Mod:Set({
 function NARCOLEPSY:CurseOfDarkness(curses)
 	if PlayerManager.AnyoneHasCollectible(NARCOLEPSY.ID)
 		and not Mod.Game:IsGreedMode()
-		and not NARCOLEPSY.BLOCKED_STAGES[Mod.Level():GetStage()]
+		and not NARCOLEPSY.BLOCKED_STAGES[Mod.Level:GetStage()]
 	then
 		return Mod:AddBitFlags(curses, LevelCurse.CURSE_OF_DARKNESS)
 	end
@@ -45,7 +45,7 @@ local tempNarcolepsyActive = false
 
 function NARCOLEPSY:InsertIntoPoolDuringDarkness()
 	local itemPool = Mod.Game:GetItemPool()
-	local curses = Mod.Level():GetCurses()
+	local curses = Mod.Level:GetCurses()
 	if not itemPool:CanSpawnCollectible(NARCOLEPSY.ID, false) then return end
 	if Mod:HasBitFlags(curses, LevelCurse.CURSE_OF_DARKNESS)
 		and not tempNarcolepsyActive
@@ -73,7 +73,7 @@ Mod:AddCallback(ModCallbacks.MC_POST_UPDATE, NARCOLEPSY.InsertIntoPoolDuringDark
 function NARCOLEPSY:PostBedSleep()
 	if PlayerManager.AnyoneHasCollectible(NARCOLEPSY.ID) then
 		local floor_save = Mod:FloorSave()
-		Mod.Level():RemoveCurses(LevelCurse.CURSE_OF_DARKNESS)
+		Mod.Level:RemoveCurses(LevelCurse.CURSE_OF_DARKNESS)
 		floor_save.BedsSlept = (floor_save.BedsSlept or 0) + 1
 		Mod.Foreach.Player(function(player, index)
 			player:AddCacheFlags(CacheFlag.CACHE_DAMAGE, true)
@@ -112,10 +112,10 @@ local MAX_ROOM_GEN_ATTEMPTS = 20
 ---Returns the expected variables for allowing multiple doors and special neighbors
 ---@param roomType RoomType
 local function getDefaultValidRoomPlacementArgs(roomType)
-	local level = Mod.Level()
+	local level = Mod.Level
 	local allowMultipleDoors = roomType == RoomType.ROOM_SECRET
 		or roomType == RoomType.ROOM_DEFAULT
-		or Mod.Level():GetStage() == LevelStage.STAGE7
+		or Mod.Level:GetStage() == LevelStage.STAGE7
 	local allowSpecialNeighbors = Mod.Game:IsGreedMode()
 	if allowSpecialNeighbors then
 		return allowMultipleDoors, allowSpecialNeighbors
@@ -163,7 +163,7 @@ end
 ---@return RoomConfigRoom, boolean
 function RoomGenHelper:TryGetValidRandomRoom(rng, stage, type, shape, minVariant, maxVariant, minDifficulty,
 											 maxDifficulty, requiredDoors, subType, mode)
-	local level = Mod.Level()
+	local level = Mod.Level
 	local roomConfig
 	local allowMultipleDoors, allowSpecialNeighbors = getDefaultValidRoomPlacementArgs(type)
 	local hasValidLocations = false
@@ -186,8 +186,8 @@ function RoomGenHelper:TryGetValidRandomRoom(rng, stage, type, shape, minVariant
 			)
 			numTries = numTries + 1
 			hasValidLocations = roomConfig and
-			#level:FindValidRoomPlacementLocations(roomConfig, Dimension.CURRENT, allowMultipleDoors,
-				allowSpecialNeighbors) > 0 or false
+				#level:FindValidRoomPlacementLocations(roomConfig, Dimension.CURRENT, allowMultipleDoors,
+					allowSpecialNeighbors) > 0 or false
 		until hasValidLocations
 			or numTries >= MAX_ROOM_GEN_ATTEMPTS
 	end
@@ -218,7 +218,7 @@ end
 ---@param difficulty? integer @default: `-1`, pulling from all difficulties.
 ---@return RoomConfigRoom, boolean
 function RoomGenHelper:TryGetValidRoomByStbAndVariant(stbType, roomType, variants, difficulty, rng)
-	local level = Mod.Level()
+	local level = Mod.Level
 	local roomConfig
 	local allowMultipleDoors, allowSpecialNeighbors = getDefaultValidRoomPlacementArgs(roomType)
 	local hasValidLocations
@@ -269,7 +269,7 @@ Mod:AddPriorityCallback(ModCallbacks.MC_POST_NEW_LEVEL, CallbackPriority.IMPORTA
 ---@return RoomDescriptor?
 function RoomGenHelper:AddRoom(roomTypeOrConfig)
 	local level = Mod.Game:GetLevel()
-	if level:IsAscent() or Mod.Level():GetStage() == LevelStage.STAGE8 then
+	if level:IsAscent() or Mod.Level:GetStage() == LevelStage.STAGE8 then
 		return
 	end
 
@@ -430,7 +430,7 @@ end
 --#region Spawn Bedroom
 
 function NARCOLEPSY:OnNewLevel()
-	local stage = Mod.Level():GetStage()
+	local stage = Mod.Level:GetStage()
 	if PlayerManager.AnyoneHasCollectible(NARCOLEPSY.ID)
 		and not Mod.Game:IsGreedMode()
 		and not NARCOLEPSY.BLOCKED_STAGES[stage]
@@ -454,7 +454,7 @@ function NARCOLEPSY:TryOpenBedroomDoor()
 		end)
 		Mod.Foreach.Door(function(door, doorSlot)
 			local targetIdx = door.TargetRoomIndex
-			local listIndex = Mod.Level():GetRoomByIdx(targetIdx).ListIndex
+			local listIndex = Mod.Level:GetRoomByIdx(targetIdx).ListIndex
 			if door.TargetRoomType == RoomType.ROOM_ISAACS
 				and RoomGenHelper:IsOxyGeneratedRoom(listIndex)
 				and door:IsLocked()

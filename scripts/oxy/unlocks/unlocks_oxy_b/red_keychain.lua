@@ -22,7 +22,7 @@ RED_KEYCHAIN.PLAYBACK_SPEED = 0.85
 --How many tiles out to detect a Red Door outline relative to the player. 40 = 1 Tile
 RED_KEYCHAIN.DETECTION_RANGE = 120
 --Color of poof when losing a key
-RED_KEYCHAIN.POOF_COLOR = Color(151 / 255,35 / 255, 35 / 255)
+RED_KEYCHAIN.POOF_COLOR = Color(151 / 255, 35 / 255, 35 / 255)
 --How many game ticks must pass until it is decided you are no longer touching the door outline to unlock it (30 ticks a second)
 RED_KEYCHAIN.DOOR_GRACE_PERIOD = 4
 
@@ -147,7 +147,7 @@ local function setDoorLockData(doorOutline)
 	spr.Offset = doorOutline:GetSprite().Offset
 	spr.Color.A = 0
 	spr.PlaybackSpeed = RED_KEYCHAIN.PLAYBACK_SPEED
-	return {Sprite = spr, ShouldRender = true}
+	return { Sprite = spr, ShouldRender = true }
 end
 
 --#endregion
@@ -325,7 +325,7 @@ Mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, RED_KEYCHAIN.OnPeffectUpdat
 
 Mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, function()
 	selectedDoors = {}
-	Mod.Foreach.Player(function (player, index)
+	Mod.Foreach.Player(function(player, index)
 		local data = Mod:GetData(player)
 		data.DoorOutlineCollisionTime = nil
 		data.DoorOutlineIndex = nil
@@ -373,7 +373,7 @@ Mod:AddCallback(ModCallbacks.MC_POST_EFFECT_RENDER, RED_KEYCHAIN.RenderDoorLock,
 ---@param doorSlot DoorSlot
 function RED_KEYCHAIN:OpenDoor(player, doorSlot)
 	local data = Mod:GetData(player)
-	local level = Mod.Level()
+	local level = Mod.Level
 	level:MakeRedRoomDoor(level:GetCurrentRoomDesc().SafeGridIndex, doorSlot)
 	data.DoorOutlineCollisionTime = nil
 	data.DoorOutlineIndex = nil
@@ -423,7 +423,7 @@ end
 Mod:AddCallback(ModCallbacks.MC_POST_PLAYER_NEW_LEVEL, RED_KEYCHAIN.ResetKeychains)
 
 function RED_KEYCHAIN:ResetKeys()
-	Mod.Foreach.Familiar(function (familiar, index)
+	Mod.Foreach.Familiar(function(familiar, index)
 		RED_KEYCHAIN:AddKeys(familiar, RED_KEYCHAIN.MAX_KEYS - RED_KEYCHAIN:GetNumKeys(familiar))
 	end, RED_KEYCHAIN.FAMILIAR)
 end

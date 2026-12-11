@@ -28,7 +28,7 @@ local teleportActive = false
 ---@return RoomDescriptor[]
 function FOUR_LEAF_CLOVER:GetSpecialRooms(currentRoomIdx)
 	local collectedRooms = {}
-	local level = Mod.Level()
+	local level = Mod.Level
 	local rooms = level:GetRooms()
 	local dim = level:GetDimension()
 
@@ -51,7 +51,8 @@ function FOUR_LEAF_CLOVER:OnTeleportUse()
 	end
 end
 
-Mod:AddPriorityCallback(ModCallbacks.MC_PRE_USE_ITEM, CallbackPriority.LATE, FOUR_LEAF_CLOVER.OnTeleportUse, CollectibleType.COLLECTIBLE_TELEPORT)
+Mod:AddPriorityCallback(ModCallbacks.MC_PRE_USE_ITEM, CallbackPriority.LATE, FOUR_LEAF_CLOVER.OnTeleportUse,
+	CollectibleType.COLLECTIBLE_TELEPORT)
 
 Mod:AddCallback(ModCallbacks.MC_POST_UPDATE, function()
 	teleportActive = false
@@ -59,7 +60,7 @@ end)
 
 function FOUR_LEAF_CLOVER:RandomIdx(roomIndex, iAmErorr, seed)
 	if teleportActive then
-		local rooms = FOUR_LEAF_CLOVER:GetSpecialRooms(Mod.Level():GetCurrentRoomDesc().ListIndex)
+		local rooms = FOUR_LEAF_CLOVER:GetSpecialRooms(Mod.Level:GetCurrentRoomDesc().ListIndex)
 		if #rooms == 0 then return end
 		local rng = RNG(seed)
 		local room = rooms[rng:RandomInt(#rooms) + 1]
@@ -77,21 +78,21 @@ Mod:AddPriorityCallback(ModCallbacks.MC_PRE_GET_RANDOM_ROOM_INDEX, CallbackPrior
 function FOUR_LEAF_CLOVER:UpdateParTimes()
 	local game = Mod.Game
 	local hasTrinket = PlayerManager.AnyoneHasTrinket(FOUR_LEAF_CLOVER.ID)
-	local isAltPath = Mod.Level():GetStageType() >= StageType.STAGETYPE_REPENTANCE
+	local isAltPath = Mod.Level:GetStageType() >= StageType.STAGETYPE_REPENTANCE
 	local BOSS_RUSH_PAR_TIME_MODIFIED = isAltPath and BOSS_RUSH_PAR_TIME_ALT or BOSS_RUSH_PAR_TIME
 	if hasTrinket
 		and (
 			game.BossRushParTime < BOSS_RUSH_PAR_TIME_MODIFIED * 2
-		or game.BlueWombParTime < BLUE_WOMB_PAR_TIME * 2
-	)
+			or game.BlueWombParTime < BLUE_WOMB_PAR_TIME * 2
+		)
 	then
 		game.BossRushParTime = BOSS_RUSH_PAR_TIME_MODIFIED * 2
 		game.BlueWombParTime = BLUE_WOMB_PAR_TIME * 2
 	elseif not hasTrinket
 		and (
 			game.BossRushParTime >= BOSS_RUSH_PAR_TIME_MODIFIED * 2
-		or game.BlueWombParTime >= BLUE_WOMB_PAR_TIME * 2
-	)
+			or game.BlueWombParTime >= BLUE_WOMB_PAR_TIME * 2
+		)
 	then
 		game.BossRushParTime = BOSS_RUSH_PAR_TIME_MODIFIED
 		game.BlueWombParTime = BLUE_WOMB_PAR_TIME

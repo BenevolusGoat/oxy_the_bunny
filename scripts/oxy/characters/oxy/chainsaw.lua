@@ -380,14 +380,14 @@ function CHAINSAW:PeffectUpdate(player)
 	local canUseChainsaw = CHAINSAW:CanUseChainsaw(player)
 	local canShoot = player:CanShoot()
 	local weapon = Isaac.GetPlayer():GetWeapon(1)
-	data.MaxCharge = weapon
-		and Isaac.RunCallback(Mod.ModCallbacks.CHAINSAW_GET_MAX_CHARGE, player)
-		or 0
-	if data.MaxCharge == 0 then
-		data.Charge = 0
-	end
-	if canUseChainsaw and not data.Blindfold then
-		if not weapon then return end
+	if canUseChainsaw then
+		data.MaxCharge = weapon ~= nil
+			and Isaac.RunCallback(Mod.ModCallbacks.CHAINSAW_GET_MAX_CHARGE, player)
+			or 0
+		if data.MaxCharge == 0 then
+			data.Charge = 0
+		end
+		if not weapon or not data.Blindfold then return end
 		local wType = weapon:GetWeaponType()
 		local fireDelay = weapon:GetFireDelay()
 		Isaac.DestroyWeapon(weapon)

@@ -12,14 +12,8 @@ OxyTheBunny.SFXMan = SFXManager()
 OxyTheBunny.MusicMan = MusicManager()
 OxyTheBunny.HUD = OxyTheBunny.Game:GetHUD()
 OxyTheBunny.Room = function() return OxyTheBunny.Game:GetRoom() end
-OxyTheBunny.Level = function() return OxyTheBunny.Game:GetLevel() end
+OxyTheBunny.Level = OxyTheBunny.Game:GetLevel()
 OxyTheBunny.PersistGameData = Isaac.GetPersistentGameData()
-OxyTheBunny.Font = {
-	Terminus = Font("font/terminus.fnt"),
-	Tempest = Font("font/pftempestasevencondensed.fnt"),
-	Meat10 = Font("font/teammeatfont10.fnt"),
-	Meat16 = Font("font/teammeatfont16bold.fnt")
-}
 
 OxyTheBunny.GENERIC_RNG = RNG()
 

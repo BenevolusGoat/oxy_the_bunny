@@ -1,21 +1,10 @@
 <entities anm2root="gfx/" version="5">
-    <entity id="1000" variant="3784" name="Oxy's Chainsaw" anm2path="weapon_oxy_chainsaw.anm2"
-			friction="1" collisionMass="3" collisionRadius="16" >
-    </entity>
+	<!-- Familiars -->
 	<entity id="3" variant="3784" name="Little Oxy" anm2path="familiar_little_oxy.anm2"
 		friction="1" collisionMass="3" collisionRadius="13" numGridCollisionPoints="12" shadowSize="11"
 		tags="cansacrifice">
 		<gibs amount="0" blood="3" bone="0" eye="0" gut="0" large="0" />
 	</entity>
-    <entity id="5" variant="300" name="Steel Card" anm2path="pickup_steel_card.anm2" subtype="847"
-		friction="1" collisionMass="3" collisionRadius="12"   numGridCollisionPoints="24" shadowSize="16">
-    </entity>
-    <entity id="5" variant="300" name="Soul of Oxy" anm2path="pickup_soul_of_oxy.anm2" subtype="848"
-		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
-    </entity>
-    <entity id="5" variant="300" name="Cassette Tape" anm2path="pickup_cassette_tape.anm2" subtype="849"
-		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
-    </entity>
 	<entity id="3" variant="3785" name="Red Keychain" anm2path="familiar_red_keychain.anm2"
 		friction="1" collisionMass="3" collisionRadius="13" numGridCollisionPoints="12" shadowSize="11"
 		tags="cansacrifice">
@@ -25,5 +14,24 @@
     </entity>
 	<entity id="3" variant="3786" name="Ophanim" anm2path="familiar_ophanim.anm2"
 		friction="1" collisionMass="3" collisionRadius="8" numGridCollisionPoints="12" collisionInterval="7" collisionDamage="3" shadowSize="14">
+    </entity>
+
+	<!-- Pickups -->
+    <entity id="5" variant="300" name="Steel Card" anm2path="pickup_steel_card.anm2" subtype="847"
+		friction="1" collisionMass="3" collisionRadius="12"   numGridCollisionPoints="24" shadowSize="16">
+    </entity>
+    <entity id="5" variant="300" name="Soul of Oxy" anm2path="pickup_soul_of_oxy.anm2" subtype="848"
+		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
+    </entity>
+    <entity id="5" variant="300" name="Cassette Tape" anm2path="pickup_cassette_tape.anm2" subtype="849"
+		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
+    </entity>
+
+	<!-- Effects -->
+	<entity id="1000" variant="3784" name="Oxy's Chainsaw" anm2path="weapon_oxy_chainsaw.anm2"
+		friction="1" collisionMass="3" collisionRadius="16" >
+    </entity>
+    <entity id="1000" variant="3785" name="Gateway Portal" anm2path="effect_gateway.anm2"
+		friction="1" collisionMass="3" collisionRadius="16" >
     </entity>
 </entities>

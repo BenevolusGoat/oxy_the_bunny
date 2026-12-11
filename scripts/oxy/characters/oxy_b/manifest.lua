@@ -24,6 +24,7 @@ MANIFEST.QUALITY_UP_CHANCE = {
 
 local NUM_ATTEMPTS = 50
 MANIFEST.ABSORB_DISTANCE = 100
+MANIFEST.MAX_ITEMS = 5
 
 --#endregion
 
@@ -106,14 +107,17 @@ function MANIFEST:SearchForCollectibleTarget(player)
 	if not player:HasCollectible(MANIFEST.ID) then return end
 	local slots = Mod:GetActiveItemSlots(player, MANIFEST.ID)
 	local fullCharge = false
+	local fullManifests = 0
 	for i, activeSlot in ipairs(slots) do
 		if Mod:CanUseActive(player, activeSlot) then
 			fullCharge = true
-			break
+		end
+		if player:GetActiveItemDesc(activeSlot).VarData == MANIFEST.MAX_ITEMS then
+			fullManifests = fullManifests + 1
 		end
 	end
 	local data = Mod:GetData(player)
-	if not fullCharge then
+	if not fullCharge or fullManifests == #slots then
 		tryRemoveTarget(player)
 		return
 	end
@@ -225,18 +229,24 @@ local function getManifestItem(player, rng, poolType)
 end
 
 function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
-	if Mod:HasBitFlags(flags, UseFlag.USE_CARBATTERY) then return end
+	if Mod:HasBitFlags(flags, UseFlag.USE_CARBATTERY)
+		or not Mod:HasBitFlags(flags, UseFlag.USE_OWNED)
+		or player:GetActiveItem(slot) ~= MANIFEST.ID
+	then
+		return
+	end
+	local varData = player:GetActiveItemDesc(slot).VarData
 
 	local targetPedestal = tryGetTarget(player)
 	local consumedItem
-	if targetPedestal then
+	if targetPedestal and varData < MANIFEST.MAX_ITEMS then
 		local pedestal = targetPedestal:ToPickup() ---@cast pedestal EntityPickup
 		pedestal:TriggerTheresOptionsPickup()
 		local poof = Mod.Spawn.Poof01(0, pedestal.Position)
 		poof.Color = MANIFEST_COLOR_WHITE
 		consumedItem = pedestal.SubType
 		pedestal:Remove()
-	elseif player.QueuedItem.Item then
+	elseif player.QueuedItem.Item and varData < MANIFEST.MAX_ITEMS then
 		local poof = Mod.Spawn.Poof01(0, player.Position)
 		poof.Color = MANIFEST_COLOR_WHITE
 		consumedItem = player.QueuedItem.Item.ID
@@ -244,12 +254,11 @@ function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 		player:FlushQueueItem()
 		player:GetData().ManifestPreventAddItem = false
 	end
-	local player_run_save = Mod:RunSave(player)
 	if consumedItem then
-		player_run_save.ManifestItems = (player_run_save.ManifestItems or 0) + 1
+		player:SetActiveVarData(varData + 1, slot)
 		Mod.SFXMan:Play(SoundEffect.SOUND_VOID_CONSUME)
-	elseif (player_run_save.ManifestItems or 0) > 0 then
-		local items = player_run_save.ManifestItems
+	elseif varData > 0 then
+		local items = varData
 		local room = Mod.Room()
 		local optionsIndex
 		for i = 1, items do
@@ -264,7 +273,7 @@ function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 			pedestal.OptionsPickupIndex = optionsIndex
 			pedestal:SetColor(MANIFEST_COLOR_WHITE, 15, 1, true, false)
 			Mod.SFXMan:Play(SoundEffect.SOUND_PORTAL_SPAWN)
-			player_run_save.ManifestItems = 0
+			player:SetActiveVarData(0, slot)
 			if Mod.Character.OXY_B:OxyBHasBirthright(player) then
 				local didCycleInit = pedestal:TryInitOptionCycle(1)
 				if not didCycleInit then
@@ -291,12 +300,27 @@ end)
 function MANIFEST:onEntityTakeDmg(ent, damage, flags, source, damageCountdown, extraSource)
 	local player = ent:ToPlayer()
 	if not player or not player:HasCollectible(MANIFEST.ID) then return end
-	local player_run_save = Mod:TryGetRunSave(player)
-	if player_run_save and (player_run_save.ManifestItems or 0) > 0 then
-		player_run_save.ManifestItems = player_run_save.ManifestItems - 1
+	local slots = Mod:GetActiveItemSlots(player, MANIFEST.ID)
+	for _, slot in ipairs(slots) do
+		local varData = player:GetActiveItemDesc(slot).VarData
+		if varData > 0 then
+			player:SetActiveVarData(varData - 1, slot)
+			break
+		end
 	end
 end
 
 Mod:AddCallback(ModCallbacks.MC_POST_ENTITY_TAKE_DMG, MANIFEST.onEntityTakeDmg, EntityType.ENTITY_PLAYER)
+
+--#endregion
+
+--#region Show count
+
+function MANIFEST:ShowItemCount(player, slot)
+	local varData = player:GetActiveItemDesc(slot).VarData
+	return {CropOffset = Vector(32 * varData, 0)}
+end
+
+Mod:AddPriorityCallback(ModCallbacks.MC_PRE_PLAYERHUD_RENDER_ACTIVE_ITEM, CallbackPriority.LATE, MANIFEST.ShowItemCount, MANIFEST.ID)
 
 --#endregion

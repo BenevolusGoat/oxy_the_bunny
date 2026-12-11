@@ -71,7 +71,7 @@ function OXY_B:WorseItems()
 					attempts = attempts + 1
 				end
 				pool:RemoveCollectible(item)
-				pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, item)
+				pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, item, true)
 			end
 		end, PickupVariant.PICKUP_COLLECTIBLE)
 	end

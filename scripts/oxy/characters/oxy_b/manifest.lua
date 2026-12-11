@@ -265,6 +265,12 @@ function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 			pedestal:SetColor(MANIFEST_COLOR_WHITE, 15, 1, true, false)
 			Mod.SFXMan:Play(SoundEffect.SOUND_PORTAL_SPAWN)
 			player_run_save.ManifestItems = 0
+			if Mod.Character.OXY_B:OxyBHasBirthright(player) then
+				local didCycleInit = pedestal:TryInitOptionCycle(1)
+				if not didCycleInit then
+					pedestal:AddCollectibleCycle(getManifestItem(player, rng, poolType))
+				end
+			end
 		end
 	end
 	return true

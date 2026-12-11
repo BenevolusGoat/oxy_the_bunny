@@ -30,6 +30,7 @@ function HOLSTER:ChainsawCooldownOnHit(ent, amount, flags, source, cooldown)
 	if player
 		and player:GetActiveItem(ActiveSlot.SLOT_POCKET) == HOLSTER.ID
 		and not Mod:HasAnyBitFlags(flags, DamageFlag.DAMAGE_FAKE | DamageFlag.DAMAGE_RED_HEARTS | DamageFlag.DAMAGE_NO_PENALTIES)
+		and not Mod.Character.OXY:OxyHasBirthright(player)
 	then
 		local item = Mod.Item.CHAINSAW.ID
 		local hasOxySaw = player:GetInnateCollectibleCount(item, "Oxy") > 0

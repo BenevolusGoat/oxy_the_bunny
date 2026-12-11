@@ -233,6 +233,11 @@ local function damageInCapsule(chainsaw, capsule, damage, source, tearFlags, hit
 					impact.SpriteScale = Vector(1.5, 1.5)
 					impact.Color = chainsaw.Color
 					Mod.SFXMan:Play(SoundEffect.SOUND_KNIFE_PULL, 1, 2, false, 1.2)
+					local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
+					if player and Mod.Character.OXY:OxyHasBirthright(player) then
+						local vel = (npc.Position - player.Position):Resized(20)
+						npc:AddVelocity(vel)
+					end
 				else
 					Mod.SFXMan:Play(SoundEffect.SOUND_MEATY_DEATHS)
 				end
@@ -242,33 +247,6 @@ local function damageInCapsule(chainsaw, capsule, damage, source, tearFlags, hit
 			ent:Die()
 		end
 	end
-end
-
----@param topLeft Vector
----@param bottomRight Vector
----@function
-local function getGridEntitiesInRectangle(topLeft, bottomRight)
-	topLeft = Vector(topLeft.X // 40, topLeft.Y // 40)
-	bottomRight = Vector(bottomRight.X // 40, bottomRight.Y // 40)
-
-	local room = Mod.Room()
-	local size = room:GetGridSize()
-	local gridEntities = {}
-
-	for x = topLeft.X, bottomRight.X do
-		for y = topLeft.Y, bottomRight.Y do
-			local gridIndex = room:GetGridIndex(Vector(x, y) * 40)
-			--Very rarely, can encounter a garbage grid entity with an index below 1 that crashes with cast functions
-			if gridIndex > 0 and gridIndex < size then
-				local gridEntity = room:GetGridEntity(gridIndex)
-				if gridEntity then
-					gridEntities[#gridEntities + 1] = gridEntity
-				end
-			end
-		end
-	end
-
-	return gridEntities
 end
 
 ---@param chainsaw EntityEffect
@@ -387,7 +365,7 @@ function CHAINSAW:PeffectUpdate(player)
 		if data.MaxCharge == 0 then
 			data.Charge = 0
 		end
-		if not weapon or not data.Blindfold then return end
+		if not weapon or data.Blindfold then return end
 		local wType = weapon:GetWeaponType()
 		local fireDelay = weapon:GetFireDelay()
 		Isaac.DestroyWeapon(weapon)

@@ -25,6 +25,12 @@ VENDING_MACHINE.ConsumableIDs = {
 	YUMMERS_6 = Isaac.GetCardIdByName("Yummers 6")
 }
 
+local vendingMachineColors = {
+	"black",
+	"blue",
+	"red",
+}
+
 VENDING_MACHINE.PrizeToConsumable = {
 	[VENDING_MACHINE.PrizeType.SPEED]		 = VENDING_MACHINE.ConsumableIDs.YUMMERS_1,
 	[VENDING_MACHINE.PrizeType.TEARS]		 = VENDING_MACHINE.ConsumableIDs.YUMMERS_2,
@@ -65,9 +71,20 @@ function VENDING_MACHINE:SpawnPrize(slot)
 	Mod.Spawn.Pickup(PickupVariant.PICKUP_TAROTCARD, card, slot.Position, vel, slot, rng:Next())
 end
 
+function VENDING_MACHINE:OnSlotInit(slot)
+	local rng = RNG(slot.InitSeed)
+	local color = vendingMachineColors[rng:RandomInt(#vendingMachineColors) + 1]
+	slot:GetSprite():ReplaceSpritesheet(0, "gfx/items/slots/slot_vendingmachine_" .. color .. ".png", true)
+end
+
+Mod:AddCallback(ModCallbacks.MC_POST_SLOT_INIT, VENDING_MACHINE.OnSlotInit, VENDING_MACHINE.ID)
+
 function VENDING_MACHINE:OnSlotUpdate(slot)
 	local sprite = slot:GetSprite()
 	local state = slot:GetState()
+	if slot.FrameCount == 1 then
+		slot:SetSize(28, Vector(1, 0.5), 24)
+	end
 	if state == SlotState.DESTROYED then
 		local anim = sprite:GetAnimation()
 		if anim ~= "Death" and anim ~= "Broken" then

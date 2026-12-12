@@ -46,7 +46,7 @@
     </entity>
 
 	<!-- Slots -->
-	<entity anm2path="slot_vending_machine.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="16" friction="1" id="6" name="Vending Machine" numGridCollisionPoints="24" shadowSize="33" stageHP="0" variant="3784">
+	<entity anm2path="slot_vending_machine.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="28" friction="1" id="6" name="Vending Machine" numGridCollisionPoints="24" shadowSize="33" stageHP="0" variant="3784">
         <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0"/>
     </entity>
 

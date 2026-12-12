@@ -122,6 +122,7 @@ function OPHANIM:OverrideTearDamage(player, params, weaponType, scale, tearDispl
 			dmgMult = 0.35
 			params.TearFlags = Mod:AddBitFlags(params.TearFlags, TearFlags.TEAR_HOMING)
 		end
+		params.TearScale = params.TearScale * 0.8
 		params.TearDamage = player.Damage * dmgMult
 		return params
 	end

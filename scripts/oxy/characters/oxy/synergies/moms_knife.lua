@@ -7,4 +7,4 @@ local function momsKnife(_, player)
 	end
 end
 
-Mod:AddCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, momsKnife)
+Mod:AddPriorityCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, CallbackPriority.EARLY, momsKnife)

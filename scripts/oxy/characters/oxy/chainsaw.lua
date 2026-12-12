@@ -151,9 +151,19 @@ local function updateChainsawParams(player, chainsaw, damageScale, displacement)
 	data.DamageScale = damageScale
 	data.TearFlags = tearParams.TearFlags
 	chainsaw.Color = tearParams.TearColor
-	--local tearDelay = (30 / (player.MaxFireDelay + 1))
-	--chainsaw:GetSprite().PlaybackSpeed = Mod:Clamp(1 + ((tearDelay - 1) * 0.4), 0.25, 1.5)
+	return tearParams
 end
+
+OxyTheBunny.BloodTearVariants = Mod:Set({
+	TearVariant.BLOOD,
+	TearVariant.CUPID_BLOOD,
+	TearVariant.PUPULA_BLOOD,
+	TearVariant.GODS_FLESH_BLOOD,
+	TearVariant.NAIL_BLOOD,
+	TearVariant.GLAUCOMA_BLOOD,
+	TearVariant.EYE_BLOOD,
+	TearVariant.KEY_BLOOD
+})
 
 ---@param player EntityPlayer
 ---@param angle number
@@ -161,14 +171,17 @@ end
 ---@param displacement integer
 function CHAINSAW:SpawnChainsaw(player, angle, pos, damageScale, displacement)
 	local spritesheet = Isaac.RunCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, player)
-	if not spritesheet then
-		spritesheet = "gfx/effects/weapon_chainsaw.png"
-	end
 	local chainsaw = Mod.Spawn.Effect(CHAINSAW.KNIFE, 0, pos, nil, player)
 	local sprite = chainsaw:GetSprite()
-	updateChainsawParams(player, chainsaw, damageScale, displacement)
+	local tearParams = updateChainsawParams(player, chainsaw, damageScale, displacement)
+	if not spritesheet then
+		if Mod.BloodTearVariants[tearParams.TearVariant] then
+			spritesheet = "gfx/effects/weapon_chainsaw_blood.png"
+		else
+			spritesheet = "gfx/effects/weapon_chainsaw.png"
+		end
+	end
 	chainsaw.Rotation = angle
-	--Mod:DebugLog("Playback Speed:", chainsaw:GetSprite().PlaybackSpeed)
 	sprite.Rotation = angle
 	sprite:ReplaceSpritesheet(0, spritesheet, true)
 	sprite:Play("Swing", true)
@@ -455,6 +468,7 @@ end
 
 ---@param player EntityPlayer
 ---@param damageScale? number
+---@return ChainsawWeapon[]
 function CHAINSAW:WeaponFire(player, damageScale)
 	damageScale = damageScale or 1
 	local fireDir = Mod:GetAttackDirection(player, true, true)
@@ -462,6 +476,7 @@ function CHAINSAW:WeaponFire(player, damageScale)
 	local multiShotParams = player:GetMultiShotParams(WeaponType.WEAPON_KNIFE)
 	local data = CHAINSAW:GetPlayerData(player)
 	local maxFireDelay = CHAINSAW:GetMaxFireDelay(player)
+	local weapons = {}
 	data.Weapons = data.Weapons or {}
 	local tears = multiShotParams:GetNumTears()
 	for i = 0, tears - 1 do
@@ -469,18 +484,20 @@ function CHAINSAW:WeaponFire(player, damageScale)
 			multiShotParams)
 		local angle = multiShot.Velocity:GetAngleDegrees()
 		local playerChainsawData = CHAINSAW:FireChainsaw(player, fireDir, angle, damageScale, displacement)
+		Mod.Insert(weapons, playerChainsawData)
 		Mod.Insert(data.Weapons, playerChainsawData)
 	end
 	local extraSaws = runExtraSawsCallback(player, multiShotParams)
 	for _, rotation in ipairs(extraSaws) do
 		local angle = fireDir:Rotated(rotation):GetAngleDegrees()
 		local playerChainsawData = CHAINSAW:FireChainsaw(player, fireDir, angle, damageScale, displacement)
+		Mod.Insert(weapons, playerChainsawData)
 		Mod.Insert(data.Weapons, playerChainsawData)
 	end
 	local weapon = player:GetWeapon(1)
 	---@cast weapon Weapon
 	weapon:SetFireDelay(maxFireDelay)
-	return data.Weapons
+	return weapons
 end
 
 ---@param chainsawWeapon ChainsawWeapon
@@ -602,36 +619,13 @@ Mod:AddCallback(ModCallbacks.MC_EVALUATE_MULTI_SHOT_PARAMS, CHAINSAW.MultiShot)
 
 local chargebar = Sprite("gfx/chargebar.anm2", true)
 
----@param ent Entity | Vector
----@param offset Vector
----@param ignoreShake? boolean
-local function getEntityRenderPos(ent, offset, ignoreShake)
-	local pos
-	if getmetatable(ent).__type == "Vector" then
-		---@cast ent Vector
-		pos = ent
-	else
-		---@cast ent Entity
-		pos = ent.Position + ent.PositionOffset
-		if ent:ToPlayer() and Mod.Room():GetRenderMode() ~= RenderMode.RENDER_WATER_REFLECT then
-			---@cast ent EntityPlayer
-			pos = pos + ent:GetFlyingOffset()
-		end
-	end
-	local renderPos = Isaac.WorldToRenderPosition(pos) + offset
-	if ignoreShake then
-		renderPos = renderPos - Mod.Game.ScreenShakeOffset
-	end
-	return renderPos
-end
-
 ---@param player EntityPlayer
 function CHAINSAW:RenderChargebar(player, offset)
 	if Mod.Room():GetRenderMode() ~= RenderMode.RENDER_WATER_REFLECT
 		and Options.ChargeBars
 		and CHAINSAW:CanUseChainsaw(player)
 	then
-		local renderPos = getEntityRenderPos(player, offset)
+		local renderPos = Mod:GetEntityRenderPos(player, offset)
 		local data = CHAINSAW:GetPlayerData(player)
 		if data.MaxCharge > 0 then
 			HudHelper.RenderChargeBar(chargebar, data.Charge, data.MaxCharge, renderPos + Vector(12, -35))

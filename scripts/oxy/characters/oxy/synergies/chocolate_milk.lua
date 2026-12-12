@@ -17,6 +17,15 @@ local MAX_DAMAGE_MULTIPLIER = 4
 local MIN_SCALE_MULTIPLIER = 0.5
 local MAX_SCALE_MULTIPLIER = 1.5
 
+--TODO: This needs to increase with firerate
+---@param chargePercent number
+function OxyTheBunny:GetChocolateMilkScale(chargePercent)
+	local minDamageMult = Mod:Clamp(MIN_DAMAGE_MULTIPLIER, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER)
+	local damageScale = Mod:Lerp(minDamageMult,	MAX_DAMAGE_MULTIPLIER, chargePercent)
+	local sizeScale = Mod:Lerp(MIN_SCALE_MULTIPLIER, MAX_SCALE_MULTIPLIER, chargePercent)
+	return damageScale, sizeScale
+end
+
 ---@param player EntityPlayer
 ---@param data PlayerChainsawData
 ---@param isShooting boolean
@@ -34,24 +43,22 @@ local function chocPeffectUpdate(_, player, data, isShooting, onCooldown)
 		return
 	end
 	local soyMode = Mod:HasBitFlags(modifiers, WeaponModifier.SOY_MILK)
-	if isShooting then
-		if not player:HasEntityFlags(EntityFlag.FLAG_INTERPOLATION_UPDATE) and data.Charge < data.MaxCharge then
-			data.Charge = data.Charge + 1
-		end
+	local kidneyDuration = player:GetPeeBurstCooldown()
+	local kidneyPercentage = kidneyDuration / player:GetMaxPeeBurstCooldown()
+	local kidneyMode = kidneyDuration > 0
+	if isShooting and not player:HasEntityFlags(EntityFlag.FLAG_INTERPOLATION_UPDATE) and data.Charge < data.MaxCharge then
+		data.Charge = data.Charge + 1
 	end
-	if (data.Charge > 0 and not isShooting) or (data.Charge >= data.MaxCharge and soyMode) then
-		--TODO: This needs to increase with firerate
-		local minDamageMult = Mod:Clamp(MIN_DAMAGE_MULTIPLIER, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER)
-		local damageScale = Mod:Lerp(minDamageMult,	MAX_DAMAGE_MULTIPLIER, data.Charge / data.MaxCharge)
+	if (data.Charge > 0 and not isShooting) or (data.Charge >= data.MaxCharge and soyMode) or (data.Charge >= (data.MaxCharge * kidneyPercentage) and kidneyMode) then
+		local damageScale, sizeScale = Mod:GetChocolateMilkScale(data.Charge / data.MaxCharge)
 		local chainsaws = Mod.Item.CHAINSAW:WeaponFire(player, damageScale)
 		for i, chainsawData in ipairs(chainsaws) do
 			local chainsaw = chainsawData.Pointer.Ref
 			---@cast chainsaw Entity
-			local scale = Mod:Lerp(MIN_SCALE_MULTIPLIER, MAX_SCALE_MULTIPLIER, data.Charge / data.MaxCharge)
 			if soyMode then
-				scale = scale / 2
+				sizeScale = sizeScale / 2
 			end
-			chainsaw.SpriteScale = chainsaw.SpriteScale * scale
+			chainsaw.SpriteScale = chainsaw.SpriteScale * sizeScale
 		end
 		data.Charge = 0
 		player:SetHeadDirection(Mod:VectorToDirection(Mod:GetAttackDirection(player, true, true)), 16, true)

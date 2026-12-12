@@ -7,7 +7,7 @@ local function technology(_, player)
 	end
 end
 
-Mod:AddCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, technology)
+Mod:AddPriorityCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, CallbackPriority.EARLY, technology)
 
 ---@param player EntityPlayer
 local function techRing(_, _, _, player)

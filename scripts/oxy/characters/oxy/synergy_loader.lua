@@ -5,6 +5,7 @@ local synergyList = {
 	"chocolate_milk",
 	"compound_fracture",
 	"crickets_body",
+	"cursed_eye",
 	"dead_tooth",
 	"evil_eye",
 	"explosivo",

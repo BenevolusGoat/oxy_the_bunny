@@ -18,3 +18,12 @@ local function fireMindExplosion(_, npc, pos, tearFlags, chainsaw, damage)
 end
 
 Mod:AddCallback(Mod.ModCallbacks.CHAINSAW_APPLY_TEARFLAG_EFFECTS, fireMindExplosion, TearFlags.TEAR_BURN)
+
+---@param player EntityPlayer
+local function fireMindSkin(_, player)
+	if player:HasCollectible(CollectibleType.COLLECTIBLE_FIRE_MIND) then
+		return "gfx/effects/weapon_chainsaw_fire.png"
+	end
+end
+
+Mod:AddPriorityCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, CallbackPriority.EARLY, fireMindSkin)

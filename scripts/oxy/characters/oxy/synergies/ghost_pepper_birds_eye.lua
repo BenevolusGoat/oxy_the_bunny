@@ -33,9 +33,6 @@ function Mod:TryTriggerFireGhostPepperOrBirdsEye(player)
 	end
 end
 
----@param chainsaw EntityEffect
----@param tearFlags TearFlags
----@param pos Vector
 local function ghostPepperBirdsEye(_, chainsaw, tearFlags, pos)
 	local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
 	if not player then return end

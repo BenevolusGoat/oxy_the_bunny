@@ -1,9 +1,5 @@
 local Mod = OxyTheBunny
 
----@param npc EntityNPC
----@param chainsaw EntityEffect
----@param pos Vector
----@param tearFlags TearFlags
 local function mysteriousLiquid(_, npc, pos, tearFlags, chainsaw, damage)
 	local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
 	if not player then return end
@@ -17,7 +13,6 @@ end
 Mod:AddCallback(Mod.ModCallbacks.CHAINSAW_APPLY_TEARFLAG_EFFECTS, mysteriousLiquid,
 	TearFlags.TEAR_MYSTERIOUS_LIQUID_CREEP)
 
----@param chainsaw EntityEffect
 local function leaveCreepDuringArc(_, chainsaw)
 	local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
 	if not player or not Mod.Item.CHAINSAW:HasTearFlags(chainsaw, TearFlags.TEAR_MYSTERIOUS_LIQUID_CREEP) then return end

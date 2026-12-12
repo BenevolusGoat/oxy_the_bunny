@@ -1,9 +1,6 @@
 local Mod = OxyTheBunny
 local min = math.min
 
----@param fireDir Vector
----@param fireAmount integer
----@param player EntityPlayer
 local function momsWig(_, fireDir, fireAmount, player)
 	if player:HasCollectible(CollectibleType.COLLECTIBLE_MOMS_WIG) and fireAmount > 0 then
 		--Thanks Nine for this because I'm dumb at math

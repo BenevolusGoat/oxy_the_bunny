@@ -1,7 +1,5 @@
 local Mod = OxyTheBunny
 
----@param player EntityPlayer
----@param multiShotParams MultiShotParams
 local function extraDirections(_, player, multiShotParams)
 	local directions = {}
 	if multiShotParams:IsShootingSideways() then

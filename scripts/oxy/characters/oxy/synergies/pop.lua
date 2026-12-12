@@ -1,8 +1,5 @@
 local Mod = OxyTheBunny
 
----@param chainsaw EntityEffect
----@param pos Vector
----@param tearFlags TearFlags
 local function applyPop(_, chainsaw, tearFlags, pos)
 	local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
 	if not player then return end

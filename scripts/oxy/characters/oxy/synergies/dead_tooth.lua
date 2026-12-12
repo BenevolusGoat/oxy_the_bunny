@@ -6,7 +6,6 @@ local function tryGetAura(data)
 	return data.DeadToothAura and data.DeadToothAura.Ref and data.DeadToothAura.Ref:ToEffect()
 end
 
----@param player EntityPlayer \
 local function postPeffectUpdate(_, player)
 	if not Mod.Item.CHAINSAW:CanUseChainsaw(player)
 		or not player:HasCollectible(CollectibleType.COLLECTIBLE_DEAD_TOOTH)

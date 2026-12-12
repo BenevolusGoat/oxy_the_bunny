@@ -1,6 +1,5 @@
 local Mod = OxyTheBunny
 
----@param player EntityPlayer
 local function maxCharge(_, player)
 	local weapon = player:GetWeapon(1)
 	---@cast weapon Weapon
@@ -12,10 +11,6 @@ end
 
 Mod:AddCallback(Mod.ModCallbacks.CHAINSAW_GET_MAX_CHARGE, maxCharge)
 
----@param player EntityPlayer
----@param data PlayerChainsawData
----@param isShooting boolean
----@param onCooldown boolean
 local function cursedEyePeffectUpdate(_, player, data, isShooting, onCooldown)
 	local weapon = player:GetWeapon(1)
 	local modifiers = weapon and weapon:GetModifiers()

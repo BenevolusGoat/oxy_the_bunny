@@ -2,9 +2,6 @@ local Mod = OxyTheBunny
 
 local TEAR_CHANCE = 1 / 6
 
----@param ent Entity
----@param flags DamageFlag
----@param source EntityRef
 local function mulligan(_, ent, amount, flags, source, cooldown)
 	local npc = ent:ToNPC()
 	if npc

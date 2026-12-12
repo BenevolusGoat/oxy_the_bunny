@@ -27,7 +27,6 @@ local function addFlags(player, tear)
 	tear.TearFlags = tear.TearFlags | TearFlags.TEAR_FETUS | TearFlags.TEAR_SPECTRAL
 end
 
----@param chainsaw EntityEffect
 local function applyFetus(_, chainsaw)
 	local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
 	if not player or not player:HasCollectible(CollectibleType.COLLECTIBLE_C_SECTION) then return end

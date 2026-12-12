@@ -6,7 +6,6 @@ local function tryGetLaser(data)
 	return data.Tech2Laser and data.Tech2Laser.Ref and data.Tech2Laser.Ref:ToLaser()
 end
 
----@param player EntityPlayer \
 local function postPeffectUpdate(_, player)
 	if not Mod.Item.CHAINSAW:CanUseChainsaw(player)
 		or not player:HasCollectible(CollectibleType.COLLECTIBLE_TECHNOLOGY_2)

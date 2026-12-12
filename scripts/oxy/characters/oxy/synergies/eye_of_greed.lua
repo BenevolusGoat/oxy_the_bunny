@@ -1,10 +1,6 @@
 local Mod = OxyTheBunny
 local GREED_SHOT_THRESHOLD = 20
 
----@param fireDir Vector
----@param fireAmount integer
----@param player EntityPlayer
----@param numFired integer
 local function eyeOfGreed(_, fireDir, fireAmount, player, numFired)
 	if player:HasCollectible(CollectibleType.COLLECTIBLE_EYE_OF_GREED)
 		and fireAmount > 0

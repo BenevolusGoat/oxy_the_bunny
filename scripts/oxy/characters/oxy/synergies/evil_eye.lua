@@ -1,6 +1,5 @@
 local Mod = OxyTheBunny
 
----@param chainsaw EntityEffect
 local function fireEvilEye(_, chainsaw, tearFlags, pos)
 	local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
 	if not player then return end

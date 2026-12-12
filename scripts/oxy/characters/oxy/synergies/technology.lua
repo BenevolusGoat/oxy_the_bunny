@@ -1,6 +1,5 @@
 local Mod = OxyTheBunny
 
----@param player EntityPlayer
 local function technology(_, player)
 	if player:HasCollectible(CollectibleType.COLLECTIBLE_TECHNOLOGY) then
 		return "gfx/effects/weapon_chainsaw_tech.png"
@@ -9,7 +8,6 @@ end
 
 Mod:AddPriorityCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, CallbackPriority.EARLY, technology)
 
----@param player EntityPlayer
 local function techRing(_, _, _, player)
 	for i = 1, player:GetCollectibleNum(CollectibleType.COLLECTIBLE_TECHNOLOGY) do
 		local ring = EntityLaser.ShootAngle(LaserVariant.THIN_RED, player.Position, 0, 2, Vector(0, -10), player)

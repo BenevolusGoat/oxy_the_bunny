@@ -12,8 +12,6 @@ local rocks = Mod:Set({
 	GridEntityType.GRID_ROCK_GOLD,
 })
 
----@param grid GridEntity
----@param chainsaw EntityEffect
 local function terraPreHitRock(_, grid, gridIndex, chainsaw)
 	local shouldBreakRock = Mod.Item.CHAINSAW:HasTearFlags(chainsaw, TearFlags.TEAR_ROCK)
 		and chainsaw.CollisionDamage * 0.1 > Mod.GENERIC_RNG:RandomFloat()
@@ -24,8 +22,6 @@ end
 
 Mod:AddCallback(Mod.ModCallbacks.CHAINSAW_PRE_HIT_GRID, terraPreHitRock)
 
----@param grid GridEntity
----@param chainsaw EntityEffect
 local function terraPostHitRock(_, grid, gridIndex, chainsaw)
 	if rocks[grid:GetType()] then
 		grid:Destroy()

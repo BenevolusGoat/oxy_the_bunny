@@ -1,6 +1,5 @@
 local Mod = OxyTheBunny
 
----@param player EntityPlayer
 local function maxCharge(_, player)
 	local weapon = player:GetWeapon(1)
 	---@cast weapon Weapon
@@ -26,10 +25,6 @@ function OxyTheBunny:GetChocolateMilkScale(chargePercent)
 	return damageScale, sizeScale
 end
 
----@param player EntityPlayer
----@param data PlayerChainsawData
----@param isShooting boolean
----@param onCooldown boolean
 local function chocPeffectUpdate(_, player, data, isShooting, onCooldown)
 	local weapon = player:GetWeapon(1)
 	local modifiers = weapon and weapon:GetModifiers()

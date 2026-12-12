@@ -2,9 +2,6 @@ local Mod = OxyTheBunny
 
 local IMMACULATE_HEART_CHANCE = 0.25
 
----@param fireDir Vector
----@param fireAmount integer
----@param player EntityPlayer
 local function immaculateHeart(_, fireDir, fireAmount, player)
 	if player:HasCollectible(CollectibleType.COLLECTIBLE_IMMACULATE_HEART)
 		and fireAmount > 0

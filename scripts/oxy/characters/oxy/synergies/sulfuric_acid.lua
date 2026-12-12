@@ -12,8 +12,6 @@ local rocks = Mod:Set({
 	GridEntityType.GRID_ROCK_GOLD,
 })
 
----@param grid GridEntity
----@param chainsaw EntityEffect
 local function sulfuricAcidPreHitRock(_, grid, gridIndex, chainsaw)
 	local hasAcid = Mod.Item.CHAINSAW:HasTearFlags(chainsaw, TearFlags.TEAR_ACID)
 	if hasAcid and grid.State ~= 2 and rocks[grid:GetType()] then
@@ -23,8 +21,6 @@ end
 
 Mod:AddCallback(Mod.ModCallbacks.CHAINSAW_PRE_HIT_GRID, sulfuricAcidPreHitRock)
 
----@param grid GridEntity
----@param chainsaw EntityEffect
 local function sulfuricAcidPostHitRock(_, grid, gridIndex, chainsaw)
 	if rocks[grid:GetType()] then
 		grid:Destroy()

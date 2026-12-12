@@ -2,7 +2,6 @@ local Mod = OxyTheBunny
 
 local ZIT_CHANCE = 1 / 3
 
----@param player EntityPlayer
 local function largeZit(_, player)
 	if Mod.Item.CHAINSAW:CanUseChainsaw(player)
 		and Mod:IsShooting(player)

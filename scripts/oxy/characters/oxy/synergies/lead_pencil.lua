@@ -1,10 +1,6 @@
 local Mod = OxyTheBunny
 local PENCIL_SHOT_THRESHOLD = 15
 
----@param fireDir Vector
----@param fireAmount integer
----@param player EntityPlayer
----@param numFired integer
 local function leadPencil(_, fireDir, fireAmount, player, numFired)
 	if player:HasCollectible(CollectibleType.COLLECTIBLE_LEAD_PENCIL)
 		and fireAmount > 0

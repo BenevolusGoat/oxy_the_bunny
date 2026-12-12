@@ -1,10 +1,6 @@
 local max = math.max
 local Mod = OxyTheBunny
 
----@param npc EntityNPC
----@param chainsaw EntityEffect
----@param pos Vector
----@param tearFlags TearFlags
 local function fireMindExplosion(_, npc, pos, tearFlags, chainsaw, damage)
 	local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
 	if not player then return end

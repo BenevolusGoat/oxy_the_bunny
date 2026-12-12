@@ -1,8 +1,5 @@
 local Mod = OxyTheBunny
 
----@param fireDir Vector
----@param fireAmount integer
----@param player EntityPlayer
 local function isaacsTears(_, fireDir, fireAmount, player)
 	if player:HasCollectible(CollectibleType.COLLECTIBLE_ISAACS_TEARS) and fireAmount > 0 then
 		local slots = Mod:GetActiveItemSlots(player, CollectibleType.COLLECTIBLE_ISAACS_TEARS)

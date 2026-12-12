@@ -2,11 +2,11 @@
 local Mod = OxyTheBunny
 
 OxyTheBunny.ModCallbacks = {
-	--(EntityNPC NPC, Vector Position, TearFlags, EntityEffect Chainsaw, float Damage), Optional Arg: TearFlags
+	--(EntityNPC NPC, Vector Position, TearFlags, EntityEffect Chainsaw, float Damage, EntityPlayer Player), Optional Arg: TearFlags
 	CHAINSAW_APPLY_TEARFLAG_EFFECTS = "OXY_CHAINSAW_APPLY_TEARFLAG_EFFECTS",
-	--(GridEntity Grid, integer GridIndex): boolean, Optional Arg: GridEntityType - Return `true` to allow this grid to take damage
+	--(GridEntity Grid, integer GridIndex, EntityEffect Chainsaw): boolean, Optional Arg: GridEntityType - Return `true` to allow this grid to take damage
 	CHAINSAW_PRE_HIT_GRID = "OXY_CHAINSAW_PRE_HIT_GRID",
-	--(GridEntity Grid, integer GridIndex), Optional Arg: GridEntityType
+	--(GridEntity Grid, integer GridIndex, EntityEffect Chainsaw), Optional Arg: GridEntityType
 	CHAINSAW_POST_HIT_GRID = "OXY_CHAINSAW_POST_HIT_GRID",
 	--(EntityEffect Chainsaw)
 	POST_CHAINSAW_UPDATE = "OXY_POST_CHAINSAW_UPDATE",
@@ -14,7 +14,7 @@ OxyTheBunny.ModCallbacks = {
 	CHAINSAW_ON_ARC_PEAK = "OXY_CHAINSAW_ON_ARC_PEAK",
 	--(Vector FireDirection, integer FireAmount, EntityPlayer Player, integer NumFired, EntityEffect Chainsaw)
 	POST_CHAINSAW_FIRE = "OXY_POST_CHAINSAW_FIRE",
-	--(EntityPlayer Player): string - Return a table of rotation offsets for extra chainsaws that only swing once
+	--(EntityPlayer Player, MultiShotParams Params): string - Return a table of rotation offsets for extra chainsaws that only swing once
 	CHAINSAW_GET_EXTRA_SAWS = "OXY_CHAINSAW_GET_EXTRA_SAWS",
 	--(EntityPlayer Player): string - Return a string containing a png filepath to overwrite the spritesheet used by Chainsaw.
 	CHAINSAW_GET_SKIN = "OXY_CHAINSAW_GET_SKIN",

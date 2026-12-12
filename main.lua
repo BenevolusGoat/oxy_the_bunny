@@ -109,6 +109,7 @@ OxyTheBunny.Card = {}
 OxyTheBunny.Item = {}
 OxyTheBunny.Trinket = {}
 OxyTheBunny.Character = {}
+OxyTheBunny.Slot = {}
 include("flags")
 
 local helpers = {

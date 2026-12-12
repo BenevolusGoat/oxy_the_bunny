@@ -24,4 +24,11 @@
 	<null name="steel card" tearsmult="1.5" damagemult="1.5" />
 	<null name="chainsaw stats" damagemult="0.85" persistent="true" />
 	<null id="2" name="bunny transformation" persistent="true" />
+
+	<null name="yummers 1" speed="0.15" persistent="true" />
+	<null name="yummers 2" tears="0.5" persistent="true" />
+	<null name="yummers 3" damage="0.66" persistent="true" />
+	<null name="yummers 4" range="40" persistent="true" />
+	<null name="yummers 5" shotspeed="0.3" persistent="true" />
+	<null name="yummers 6" luck="1" persistent="true" />
 </items>

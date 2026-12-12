@@ -2,4 +2,10 @@
 	<card type="card" pickup="847" description="Multiplier" hud="Steel Card" name="Steel Card" achievement="Steel Card" mimiccharge="4" />
 	<card type="rune" pickup="848" description="Saw it off" hud="Soul of Oxy" name="Soul of Oxy" achievement="Soul of Oxy" mimiccharge="6" />
 	<card type="object" pickup="849" description="Rewind" hud="Cassette Tape" name="Cassette Tape" achievement="Cassette Tape" />
+	<card type="object" pickup="850" description="Yummers" hud="Yummers 1" name="Yummers 1" hidden="true" />
+	<card type="object" pickup="851" description="Yummers" hud="Yummers 2" name="Yummers 2" hidden="true" />
+	<card type="object" pickup="852" description="Yummers" hud="Yummers 3" name="Yummers 3" hidden="true" />
+	<card type="object" pickup="853" description="Yummers" hud="Yummers 4" name="Yummers 4" hidden="true" />
+	<card type="object" pickup="854" description="Yummers" hud="Yummers 5" name="Yummers 5" hidden="true" />
+	<card type="object" pickup="855" description="Yummers" hud="Yummers 6" name="Yummers 6" hidden="true" />
 </pocketitems>

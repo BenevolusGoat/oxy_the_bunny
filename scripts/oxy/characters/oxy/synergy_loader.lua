@@ -7,6 +7,7 @@ local synergyList = {
 	"crickets_body",
 	"cursed_eye",
 	"dead_tooth",
+	"dr_fetus",
 	"evil_eye",
 	"explosivo",
 	"extra_directionals",
@@ -32,6 +33,7 @@ local synergyList = {
 	"pop",
 	"sinus_infection",
 	"sulfuric_acid",
+	"tech_x",
 	"technology_2",
 	"technology",
 	"terra"

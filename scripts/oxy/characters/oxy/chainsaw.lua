@@ -34,7 +34,7 @@ function CHAINSAW:CanUseChainsaw(player)
 	then
 		return false
 	end
-	return player:HasCollectible(CHAINSAW.ID) or player:GetPlayerType() == Mod.PlayerType.OXY_B
+	return player:HasCollectible(CHAINSAW.ID)
 end
 
 ---@class ChainsawWeapon
@@ -393,6 +393,14 @@ function CHAINSAW:PeffectUpdate(player)
 		if not canShoot then
 			Mod:SetBlindfold(player, false)
 		end
+		local weapons = data.Weapons
+		for _, weaponData in ipairs(weapons) do
+			local chainsaw = weaponData.Pointer and weaponData.Pointer.Ref
+			if chainsaw then
+				chainsaw:Remove()
+			end
+		end
+		Mod:ClearTable(data.Weapons)
 		data.Blindfold = nil
 		data.Charge = 0
 		data.MaxCharge = 0

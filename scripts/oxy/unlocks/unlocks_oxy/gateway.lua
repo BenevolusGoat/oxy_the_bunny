@@ -16,6 +16,8 @@ local keySpr = Sprite("gfx/005.100_collectible.anm2", true)
 keySpr:ReplaceSpritesheet(1, "gfx/items/collectibles/gateway.png", true)
 keySpr:Play("ShopIdle")
 
+local ANCIENT_VAULT_PORTAL_SPAWN = 37
+
 local TEN_SECONDS = 30 * 10
 local ONE_MINUTE = TEN_SECONDS * 6
 
@@ -209,8 +211,18 @@ function GATEWAY:EnterAncientVault()
 		Mod.Foreach.Door(function (door, doorSlot)
 			room:RemoveDoor(doorSlot)
 		end)
-		local pos = Mod.Room():GetGridPosition(67) --lol
+		local pos = Mod.Room():GetGridPosition(ANCIENT_VAULT_PORTAL_SPAWN)
 		Mod.Spawn.Effect(GATEWAY.PORTAL_EFFECT, 0, pos)
+		local optionsIndex
+		Mod.Foreach.Pickup(function (pickup, index)
+			if not optionsIndex then
+				optionsIndex = pickup:SetNewOptionsPickupIndex()
+			end
+			pickup.OptionsPickupIndex = optionsIndex
+		end, PickupVariant.PICKUP_COLLECTIBLE)
+		Mod.Foreach.Grid(function (gridEnt, gridIndex)
+			room:RemoveGridEntity(gridIndex, 0, false)
+		end, GridEntityType.GRID_DECORATION)
 	end
 end
 

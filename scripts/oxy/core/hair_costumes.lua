@@ -13,7 +13,7 @@ COSTUMES.ItemHairCostumes = {
 	[CollectibleType.COLLECTIBLE_CEREMONIAL_ROBES] = "costume_216_ceremonialrobes_hair.png",
 	[CollectibleType.COLLECTIBLE_PYROMANIAC] = "costume_223_pyromaniac hair.png",
 	[CollectibleType.COLLECTIBLE_HABIT] = "costume_092_habit hair.png",
-	[CollectibleType.COLLECTIBLE_NEPTUNUS] = "costume_044x_neptunus_hair.png",
+	--[CollectibleType.COLLECTIBLE_NEPTUNUS] = "costume_044x_neptunus_hair.png",
 	[CollectibleType.COLLECTIBLE_MR_MEGA] = "costume_046_mrmega hair.png",
 	[CollectibleType.COLLECTIBLE_URANUS] = "costume_043x_uranus_hair.png",
 }
@@ -132,14 +132,14 @@ function COSTUMES:ShouldRemoveCostume(player, itemConfigItem)
 	if headLayer then
 		local spritePathHead = headLayer:GetSpritesheetPath()
 		if not pcall(Renderer.LoadImage, string.gsub(spritePathHead, "costumes/", "costumes_" .. name .. "/")) then
-			Mod:DebugLog("Blocked costume", itemConfigItem.Name)
+			Mod:DebugLog("Blocked head costume", itemConfigItem.Name)
 			return true
 		end
 	end
 	if bodyLayer then
 		local spritePathBody = bodyLayer:GetSpritesheetPath()
 		if not pcall(Renderer.LoadImage, string.gsub(spritePathBody, "costumes/", "costumes_" .. name .. "/")) then
-			Mod:DebugLog("Blocked costume", itemConfigItem.Name)
+			Mod:DebugLog("Blocked body costume", itemConfigItem.Name)
 			return true
 		end
 	end

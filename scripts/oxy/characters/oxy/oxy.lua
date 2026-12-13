@@ -34,7 +34,11 @@ function OXY:CharmChance(player, tearParams)
 	if not Mod.Item.CHAINSAW:CanUseChainsaw(player) then
 		local luck = Mod:GetTearModifierLuck(player)
 		local chance = 1 / math.max(1, 10 - (luck / 3 ) )
-		local roll = player:GetCollectibleRNG(Mod.Item.HOLSTER.ID):RandomFloat()
+		local data = Mod:GetData(player)
+		if not data.TearRNG then
+			data.TearRNG = RNG(player.InitSeed)
+		end
+		local roll = data.TearRNG:RandomFloat()
 		if roll < chance then
 			tearParams.TearFlags = Mod:AddBitFlags(tearParams.TearFlags, TearFlags.TEAR_CHARM)
 			tearParams.TearColor = OXY.CHARM_COLOR

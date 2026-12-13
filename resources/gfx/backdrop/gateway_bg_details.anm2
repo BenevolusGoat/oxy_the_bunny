@@ -10,10 +10,6 @@
         <Nulls>
             <Null Id="0" Name="*0"/>
             <Null Id="1" Name="*0"/>
-            <Null Id="2" Name="*0"/>
-            <Null Id="3" Name="*0"/>
-            <Null Id="4" Name="*0"/>
-            <Null Id="5" Name="*0"/>
         </Nulls>
         <Events/>
     </Content>
@@ -29,21 +25,9 @@
             </LayerAnimations>
             <NullAnimations>
                 <NullAnimation NullId="0" Visible="true">
-                    <Frame XPosition="-6" YPosition="9" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
-                </NullAnimation>
-                <NullAnimation NullId="1" Visible="true">
-                    <Frame XPosition="56" YPosition="3" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
-                </NullAnimation>
-                <NullAnimation NullId="2" Visible="true">
-                    <Frame XPosition="88" YPosition="3" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
-                </NullAnimation>
-                <NullAnimation NullId="3" Visible="true">
                     <Frame XPosition="105" YPosition="3" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
                 </NullAnimation>
-                <NullAnimation NullId="4" Visible="true">
-                    <Frame XPosition="129" YPosition="3" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
-                </NullAnimation>
-                <NullAnimation NullId="5" Visible="true">
+                <NullAnimation NullId="1" Visible="true">
                     <Frame XPosition="11" YPosition="48" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
                 </NullAnimation>
             </NullAnimations>
@@ -60,19 +44,10 @@
             </LayerAnimations>
             <NullAnimations>
                 <NullAnimation NullId="0" Visible="true">
-                    <Frame XPosition="-6" YPosition="50" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
-                </NullAnimation>
-                <NullAnimation NullId="1" Visible="true">
                     <Frame XPosition="48" YPosition="12" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
                 </NullAnimation>
-                <NullAnimation NullId="2" Visible="true">
+                <NullAnimation NullId="1" Visible="true">
                     <Frame XPosition="88" YPosition="3" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
-                </NullAnimation>
-                <NullAnimation NullId="3" Visible="true">
-                    <Frame XPosition="103" YPosition="12" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
-                </NullAnimation>
-                <NullAnimation NullId="4" Visible="true">
-                    <Frame XPosition="124" YPosition="5" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
                 </NullAnimation>
             </NullAnimations>
             <Triggers/>
@@ -88,9 +63,6 @@
             </LayerAnimations>
             <NullAnimations>
                 <NullAnimation NullId="0" Visible="true">
-                    <Frame XPosition="-6" YPosition="26" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
-                </NullAnimation>
-                <NullAnimation NullId="1" Visible="true">
                     <Frame XPosition="102" YPosition="3" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
                 </NullAnimation>
             </NullAnimations>
@@ -108,12 +80,6 @@
             <NullAnimations>
                 <NullAnimation NullId="0" Visible="true">
                     <Frame XPosition="3" YPosition="42" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
-                </NullAnimation>
-                <NullAnimation NullId="1" Visible="true">
-                    <Frame XPosition="10" YPosition="19" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
-                </NullAnimation>
-                <NullAnimation NullId="2" Visible="true">
-                    <Frame XPosition="134" YPosition="12" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="209" GreenTint="61" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
                 </NullAnimation>
             </NullAnimations>
             <Triggers/>

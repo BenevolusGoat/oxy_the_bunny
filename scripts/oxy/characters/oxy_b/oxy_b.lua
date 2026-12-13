@@ -18,6 +18,8 @@ OXY_B.QUALITY_DOWN_CHANCE = {
 	[4] = 0.3,
 }
 
+OXY_B.FEAR_COLOR = Color(0.5, 0.1, 0.5, 1.0, 0.0, 0.0, 0.0)
+
 local NUM_ATTEMPTS = 50
 
 ---@param player EntityPlayer
@@ -33,8 +35,20 @@ end
 ---@param player EntityPlayer
 ---@param tearParams TearParams
 function OXY_B:FearEffect(player, tearParams)
-	tearParams.TearFlags = Mod:AddBitFlags(tearParams.TearFlags, TearFlags.TEAR_FEAR)
-	return tearParams
+	if not Mod.Item.CHAINSAW:CanUseChainsaw(player) then
+		local luck = Mod:GetTearModifierLuck(player)
+		local chance = 1 / math.max(1, 10 - (luck / 3 ) )
+		local data = Mod:GetData(player)
+		if not data.TearRNG then
+			data.TearRNG = RNG(player.InitSeed)
+		end
+		local roll = data.TearRNG:RandomFloat()
+		if roll < chance then
+			tearParams.TearFlags = Mod:AddBitFlags(tearParams.TearFlags, TearFlags.TEAR_FEAR)
+			tearParams.TearColor = OXY_B.FEAR_COLOR
+			return tearParams
+		end
+	end
 end
 
 Mod:AddCallback(ModCallbacks.MC_EVALUATE_TEAR_HIT_PARAMS, OXY_B.FearEffect, Mod.PlayerType.OXY_B)

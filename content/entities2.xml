@@ -26,22 +26,22 @@
     <entity id="5" variant="300" name="Cassette Tape" anm2path="pickup_cassette_tape.anm2" subtype="849"
 		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
     </entity>
-    <entity id="5" variant="300" name="Yummers 1" anm2path="pickup_yummers_1.anm2" subtype="850"
+    <entity id="5" variant="300" name="Energy Drink" anm2path="pickup_vendingmachine_energy_drink.anm2" subtype="850"
 		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
     </entity>
-    <entity id="5" variant="300" name="Yummers 2" anm2path="pickup_yummers_2.anm2" subtype="851"
+    <entity id="5" variant="300" name="Water Bottle" anm2path="pickup_vendingmachine_water_bottle.anm2" subtype="851"
 		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
     </entity>
-    <entity id="5" variant="300" name="Yummers 3" anm2path="pickup_yummers_3.anm2" subtype="852"
+    <entity id="5" variant="300" name="Snack Bag" anm2path="pickup_vendingmachine_snack_bag.anm2" subtype="852"
 		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
     </entity>
-    <entity id="5" variant="300" name="Yummers 4" anm2path="pickup_yummers_4.anm2" subtype="853"
+    <entity id="5" variant="300" name="Milkshake" anm2path="pickup_vendingmachine_milkshake.anm2" subtype="853"
 		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
     </entity>
-    <entity id="5" variant="300" name="Yummers 5" anm2path="pickup_yummers_5.anm2" subtype="854"
+    <entity id="5" variant="300" name="Lemonade" anm2path="pickup_vendingmachine_lemonade.anm2" subtype="854"
 		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
     </entity>
-    <entity id="5" variant="300" name="Yummers 6" anm2path="pickup_yummers_6.anm2" subtype="855"
+    <entity id="5" variant="300" name="Chocolate" anm2path="pickup_vendingmachine_chocolate.anm2" subtype="855"
 		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
     </entity>
     <entity id="5" variant="300" name="Pink String" anm2path="pickup_pink_string.anm2" subtype="856"
@@ -52,8 +52,8 @@
     </entity>
 
 	<!-- Slots -->
-	<entity anm2path="slot_vending_machine.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="28" friction="1" id="6" name="Vending Machine" numGridCollisionPoints="24" shadowSize="33" stageHP="0" variant="3784">
-        <gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0"/>
+	<entity id="6" variant="3784" name="Vending Machine" anm2path="slot_vending_machine.anm2"
+		friction="1" collisionMass="3" collisionRadius="28" numGridCollisionPoints="24" shadowSize="32" >
     </entity>
 
 	<!-- Effects -->

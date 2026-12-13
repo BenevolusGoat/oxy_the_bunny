@@ -42,7 +42,14 @@ function PINK_STRING:OnUseInfused(card, player)
 	end
 	local item = Mod.Item.MANIFEST:GetManifestItem(player, rng, poolType)
 	local pedestal = Mod.Spawn.Collectible(item, pos, player)
+	pedestal:ClearEntityFlags(EntityFlag.FLAG_ITEM_SHOULD_DUPLICATE)
+	pedestal.Touched = true
+	--Getting around Damocles API
+	Isaac.CreateTimer(function ()
+		pedestal.Touched = false
+	end, 1, 1, true)
 	pedestal:SetColor(Mod.Item.MANIFEST.COLOR_WHITE, 15, 1, true, false)
+	EntitySaveStateManager.GetEntityData(OxyTheBunny, pedestal).ManifestPedestal = true
 	Mod.SFXMan:Play(SoundEffect.SOUND_PORTAL_SPAWN)
 end
 

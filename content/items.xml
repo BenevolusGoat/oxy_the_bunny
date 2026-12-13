@@ -2,7 +2,7 @@
 	<!-- Collectibles -->
 	<passive id="0" name="Chainsaw" achievement="Chainsaw" description="We all cut close" gfx="chainsaw.png" quality="3" cache="damage firedelay" />
 	<active id="1" name="Holster" description="Put away" gfx="holster.png" quality="0" hidden="true" chargetype="special" />
-	<active id="2" name="Manifest" achievement="Manifest" description="I can become anything" gfx="manifest.png" activegfx="hud_manifest.png" quality="3" maxcharges="6" />
+	<active id="2" name="Manifest" achievement="Manifest" description="I can become anything" gfx="manifest.png" activegfx="hud_manifest.png" quality="3" maxcharges="4" />
 	<passive id="3" name="Bodysuit" achievement="Bodysuit" description="You feel nimble" gfx="bodysuit.png" quality="1" cache="speed" customtags="oxybunny" />
 	<passive id="4" name="Bunny Ears" achievement="Bunny Ears" description="Don't hurt me!" gfx="bunny_ears.png" quality="2" addcostumeonpickup="false" cache="tears" effectflattears="1" customtags="oxybunny" />
 	<passive id="5" name="The Counterpart" achievement="The Counterpart" description="Your glorious mirror" gfx="counterpart.png" quality="3" />
@@ -24,11 +24,11 @@
 	<null name="steel card" tearsmult="1.5" damagemult="1.5" />
 	<null name="chainsaw stats" damagemult="0.85" persistent="true" />
 	<null id="2" name="bunny transformation" persistent="true" />
-	<null name="yummers 1" speed="0.15" persistent="true" />
-	<null name="yummers 2" tears="0.5" persistent="true" />
-	<null name="yummers 3" damage="0.66" persistent="true" />
-	<null name="yummers 4" range="40" persistent="true" />
-	<null name="yummers 5" shotspeed="0.3" persistent="true" />
-	<null name="yummers 6" luck="1" persistent="true" />
+	<null name="vending machine speed" speed="0.15" persistent="true" />
+	<null name="vending machine tears" tears="0.5" persistent="true" />
+	<null name="vending machine damage" damage="0.66" persistent="true" />
+	<null name="vending machine range" range="40" persistent="true" />
+	<null name="vending machine shotspeed" shotspeed="0.3" persistent="true" />
+	<null name="vending machine luck" luck="1" persistent="true" />
 	<null name="has pink string" persistent="true" />
 </items>

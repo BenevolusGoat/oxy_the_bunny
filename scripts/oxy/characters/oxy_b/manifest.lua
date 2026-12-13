@@ -23,7 +23,7 @@ MANIFEST.QUALITY_UP_CHANCE = {
 }
 
 local NUM_ATTEMPTS = 50
-MANIFEST.ABSORB_DISTANCE = 100
+MANIFEST.ABSORB_DISTANCE = 80
 MANIFEST.MAX_ITEMS = 5
 
 --#endregion
@@ -55,7 +55,9 @@ function MANIFEST:FindClosestPedestal(pos)
 	local closestPedestal = nil
 	Mod.Foreach.PickupInRadius(pos, MANIFEST.ABSORB_DISTANCE, function (pickup, index)
 		local pickup_save = EntitySaveStateManager.TryGetEntityData(OxyTheBunny, pickup)
-		if pickup_save and pickup_save.ManifestablePedestal
+		if --[[ pickup_save and pickup_save.ManifestablePedestal
+			and  ]]
+			(not pickup_save or not pickup_save.ManifestPedestal)
 			and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL
 			and pickup.Timeout == -1
 			and not Mod.ItemConfig:GetCollectible(pickup.SubType):HasTags(ItemConfig.TAG_QUEST)
@@ -89,7 +91,7 @@ end
 
 --#region Nearest pedestal
 
-function MANIFEST:MarkElgiblePedestals()
+--[[ function MANIFEST:MarkElgiblePedestals()
 	if Mod.Room():IsFirstVisit() then
 		Mod.Foreach.Pickup(function (pickup, index)
 			if pickup:CanReroll()
@@ -101,7 +103,7 @@ function MANIFEST:MarkElgiblePedestals()
 	end
 end
 
-Mod:AddPriorityCallback(ModCallbacks.MC_POST_NEW_ROOM, CallbackPriority.LATE, MANIFEST.MarkElgiblePedestals)
+Mod:AddPriorityCallback(ModCallbacks.MC_POST_NEW_ROOM, CallbackPriority.LATE, MANIFEST.MarkElgiblePedestals) ]]
 
 function MANIFEST:SearchForCollectibleTarget(player)
 	local slots = Mod:GetActiveItemSlots(player, MANIFEST.ID)
@@ -156,7 +158,7 @@ end
 
 Mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, MANIFEST.ResetOnNewRoom)
 
-function MANIFEST:ManifestTargetPreRender(pedestal, offset)
+--[[ function MANIFEST:ManifestTargetPreRender(pedestal, offset)
 	if glowingCollectibles[GetPtrHash(pedestal)]
 		and Mod.Room():GetRenderMode() ~= RenderMode.RENDER_WATER_REFLECT
 	then
@@ -173,28 +175,26 @@ function MANIFEST:ManifestTargetPreRender(pedestal, offset)
 	end
 end
 
-Mod:AddCallback(ModCallbacks.MC_POST_PICKUP_RENDER, MANIFEST.ManifestTargetPreRender,	PickupVariant.PICKUP_COLLECTIBLE)
+Mod:AddCallback(ModCallbacks.MC_POST_PICKUP_RENDER, MANIFEST.ManifestTargetPreRender,	PickupVariant.PICKUP_COLLECTIBLE) ]]
 
-function MANIFEST:EmitParticlesOnUpdate(pickup)
-	local pickup_save = EntitySaveStateManager.TryGetEntityData(OxyTheBunny, pickup)
-	if pickup_save
-		and pickup_save.ManifestablePedestal
-		and pickup.FrameCount % 6 == 0
+function MANIFEST:EmitParticlesOnUpdate(pedestal)
+	if pedestal.FrameCount % 6 == 0
 		and (
 			PlayerManager.AnyoneHasCollectible(MANIFEST.ID)
 			or Mod.Room():GetEffects():HasNullEffect(Mod.Card.PINK_STRING.NULL_HAS_PINK_STRING)
 		)
-		and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL
+		and pedestal.SubType ~= CollectibleType.COLLECTIBLE_NULL
+		and glowingCollectibles[GetPtrHash(pedestal)]
 	then
-		local itemSpritePos = pickup:IsShopItem() and Vector(0, -16) or Vector(0, -32)
+		local itemSpritePos = pedestal:IsShopItem() and Vector(0, -16) or Vector(0, -32)
 		local itemOffset = Vector.Zero
-		local sprite = pickup:GetSprite()
+		local sprite = pedestal:GetSprite()
 		if sprite:IsOverlayPlaying() then
 			itemOffset = sprite:GetOverlayNullFrame("ItemOffset"):GetPos()
 		end
-		local pos = pickup.Position + pickup.PositionOffset + itemOffset + itemSpritePos
+		local pos = pedestal.Position + pedestal.PositionOffset + itemOffset + itemSpritePos
 		for i = 1, 2 do
-			MANIFEST:SpawnManifestParticle(pos, pickup)
+			MANIFEST:SpawnManifestParticle(pos, pedestal)
 		end
 	end
 end
@@ -271,9 +271,16 @@ function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 			end
 			local item = MANIFEST:GetManifestItem(player, rng, poolType)
 			local pedestal = Mod.Spawn.Collectible(item, pos, player)
+			pedestal:ClearEntityFlags(EntityFlag.FLAG_ITEM_SHOULD_DUPLICATE)
+			pedestal.Touched = true
+			--Getting around Damocles API
+			Isaac.CreateTimer(function ()
+				pedestal.Touched = false
+			end, 1, 1, true)
 			optionsIndex = optionsIndex or pedestal:SetNewOptionsPickupIndex()
 			pedestal.OptionsPickupIndex = optionsIndex
 			pedestal:SetColor(MANIFEST.COLOR_WHITE, 15, 1, true, false)
+			EntitySaveStateManager.GetEntityData(OxyTheBunny, pedestal).ManifestPedestal = true
 			Mod.SFXMan:Play(SoundEffect.SOUND_PORTAL_SPAWN)
 			player:SetActiveVarData(0, slot)
 			if Mod.Character.OXY_B:OxyBHasBirthright(player) then
@@ -301,7 +308,13 @@ end)
 
 function MANIFEST:onEntityTakeDmg(ent, damage, flags, source, damageCountdown, extraSource)
 	local player = ent:ToPlayer()
-	if not player or not player:HasCollectible(MANIFEST.ID) then return end
+	if not (
+		player
+		and player:HasCollectible(MANIFEST.ID)
+		and not Mod:HasAnyBitFlags(flags, DamageFlag.DAMAGE_FAKE | DamageFlag.DAMAGE_RED_HEARTS | DamageFlag.DAMAGE_NO_PENALTIES)
+	) then
+		return
+	end
 	local slots = Mod:GetActiveItemSlots(player, MANIFEST.ID)
 	for _, slot in ipairs(slots) do
 		local varData = player:GetActiveItemDesc(slot).VarData

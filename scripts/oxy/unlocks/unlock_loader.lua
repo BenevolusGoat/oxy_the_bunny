@@ -31,7 +31,8 @@ local oxy_b = {
 	"soul_of_oxy",
 	"steel_card",
 	"white_petal",
-	"vending_machine"
+	"vending_machine",
+	"pink_string"
 }
 
 Mod.LoopInclude(oxy_b, prefix .. "oxy_b")

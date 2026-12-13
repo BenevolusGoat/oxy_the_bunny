@@ -8,4 +8,6 @@
 	<card type="object" pickup="853" description="Yummers" hud="Yummers 4" name="Yummers 4" hidden="true" />
 	<card type="object" pickup="854" description="Yummers" hud="Yummers 5" name="Yummers 5" hidden="true" />
 	<card type="object" pickup="855" description="Yummers" hud="Yummers 6" name="Yummers 6" hidden="true" />
+	<card type="object" pickup="856" description="Manipulate" hud="Pink String" name="Pink String" achievement="Pink String" />
+	<card type="object" pickup="857" description="Manipulate" hud="Infused Pink String" name="Infused Pink String" achievement="Pink String" hidden="true" />
 </pocketitems>

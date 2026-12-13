@@ -11,8 +11,8 @@ MANIFEST.ID = Isaac.GetItemIdByName("Manifest")
 ---@type {[integer]: boolean}
 local glowingCollectibles = {}
 
-local MANIFEST_COLOR_BLACK = Color(0, 0, 0, 1, 1, 73/255, 179/255)
-local MANIFEST_COLOR_WHITE = Color(1, 1, 1, 1, 1, 73/255, 179/255)
+MANIFEST.COLOR_BLACK = Color(0, 0, 0, 1, 1, 73/255, 179/255)
+MANIFEST.COLOR_WHITE = Color(1, 1, 1, 1, 1, 73/255, 179/255)
 
 MANIFEST.QUALITY_UP_CHANCE = {
 	[0] = 0.7,
@@ -78,9 +78,9 @@ function MANIFEST:SpawnManifestParticle(pos, spawner)
 	local particle = Mod.Spawn.Effect(EffectVariant.EMBER_PARTICLE, 0, pos, vel, spawner)
 	particle:GetSprite():SetFrame(0)
 	particle:GetSprite():Stop()
-	local colorCopy = Color(0,0,0, 0, MANIFEST_COLOR_BLACK.RO, MANIFEST_COLOR_BLACK.GO, MANIFEST_COLOR_BLACK.BO)
+	local colorCopy = Color(0,0,0, 0, MANIFEST.COLOR_BLACK.RO, MANIFEST.COLOR_BLACK.GO, MANIFEST.COLOR_BLACK.BO)
 	particle.Color = colorCopy
-	particle:SetColor(MANIFEST_COLOR_BLACK, 25, 1, true, false)
+	particle:SetColor(MANIFEST.COLOR_BLACK, 25, 1, true, false)
 	particle.Timeout = 25
 	particle.State = 25
 end
@@ -104,10 +104,10 @@ end
 Mod:AddPriorityCallback(ModCallbacks.MC_POST_NEW_ROOM, CallbackPriority.LATE, MANIFEST.MarkElgiblePedestals)
 
 function MANIFEST:SearchForCollectibleTarget(player)
-	if not player:HasCollectible(MANIFEST.ID) then return end
 	local slots = Mod:GetActiveItemSlots(player, MANIFEST.ID)
 	local fullCharge = false
 	local fullManifests = 0
+	local pinkString = false
 	for i, activeSlot in ipairs(slots) do
 		if Mod:CanUseActive(player, activeSlot) then
 			fullCharge = true
@@ -116,8 +116,17 @@ function MANIFEST:SearchForCollectibleTarget(player)
 			fullManifests = fullManifests + 1
 		end
 	end
+	if Mod.Room():GetEffects():HasNullEffect(Mod.Card.PINK_STRING.NULL_HAS_PINK_STRING) then
+		for i = PillCardSlot.PRIMARY, PillCardSlot.QUATERNARY do
+			local card = player:GetCard(i)
+			if card == Mod.Card.PINK_STRING.ID then
+				pinkString = true
+				break
+			end
+		end
+	end
 	local data = Mod:GetData(player)
-	if not fullCharge or fullManifests == #slots then
+	if (not fullCharge or fullManifests == #slots) and not pinkString then
 		tryRemoveTarget(player)
 		return
 	end
@@ -141,16 +150,6 @@ end
 
 Mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, MANIFEST.SearchForCollectibleTarget)
 
----@param player EntityPlayer
----@param itemID CollectibleType
-function MANIFEST:StopRenderingOnRemove(player, itemID)
-	if not player:HasCollectible(itemID) then
-		Mod:ClearTable(glowingCollectibles)
-	end
-end
-
-Mod:AddCallback(ModCallbacks.MC_POST_TRIGGER_COLLECTIBLE_REMOVED, MANIFEST.StopRenderingOnRemove, MANIFEST.ID)
-
 function MANIFEST:ResetOnNewRoom()
 	Mod:ClearTable(glowingCollectibles)
 end
@@ -164,7 +163,7 @@ function MANIFEST:ManifestTargetPreRender(pedestal, offset)
 		local renderPos = Mod:GetEntityRenderPos(pedestal, offset)
 		local sprite = pedestal:GetSprite()
 		local color = pedestal.Color
-		pedestal.Color = MANIFEST_COLOR_BLACK
+		pedestal.Color = MANIFEST.COLOR_BLACK
 		sprite:RenderLayer(1, renderPos + Vector(1, 1))
 		sprite:RenderLayer(1, renderPos + Vector(-1, 1))
 		sprite:RenderLayer(1, renderPos + Vector(1, -1))
@@ -181,7 +180,10 @@ function MANIFEST:EmitParticlesOnUpdate(pickup)
 	if pickup_save
 		and pickup_save.ManifestablePedestal
 		and pickup.FrameCount % 6 == 0
-		and PlayerManager.AnyoneHasCollectible(MANIFEST.ID)
+		and (
+			PlayerManager.AnyoneHasCollectible(MANIFEST.ID)
+			or Mod.Room():GetEffects():HasNullEffect(Mod.Card.PINK_STRING.NULL_HAS_PINK_STRING)
+		)
 		and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL
 	then
 		local itemSpritePos = pickup:IsShopItem() and Vector(0, -16) or Vector(0, -32)
@@ -206,7 +208,7 @@ Mod:AddCallback(ModCallbacks.MC_POST_PICKUP_UPDATE, MANIFEST.EmitParticlesOnUpda
 ---@param player EntityPlayer
 ---@param rng RNG
 ---@param poolType ItemPoolType
-local function getManifestItem(player, rng, poolType)
+function MANIFEST:GetManifestItem(player, rng, poolType)
 	local pool = Mod.Game:GetItemPool()
 	local item = pool:GetCollectible(poolType, false, rng:Next(), CollectibleType.COLLECTIBLE_BREAKFAST)
 	local itemConfig = Mod.ItemConfig:GetCollectible(item)
@@ -237,19 +239,19 @@ function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 	end
 	local varData = player:GetActiveItemDesc(slot).VarData
 
-	local targetPedestal = tryGetTarget(player)
 	local consumedItem
+	local targetPedestal = tryGetTarget(player)
 	if targetPedestal and varData < MANIFEST.MAX_ITEMS then
 		local pedestal = targetPedestal:ToPickup() ---@cast pedestal EntityPickup
 		pedestal:TriggerTheresOptionsPickup()
 		local poof = Mod.Spawn.Poof01(0, pedestal.Position)
-		poof.Color = MANIFEST_COLOR_WHITE
-		consumedItem = pedestal.SubType
+		poof.Color = MANIFEST.COLOR_WHITE
+		consumedItem = true
 		pedestal:Remove()
 	elseif player.QueuedItem.Item and varData < MANIFEST.MAX_ITEMS then
 		local poof = Mod.Spawn.Poof01(0, player.Position)
-		poof.Color = MANIFEST_COLOR_WHITE
-		consumedItem = player.QueuedItem.Item.ID
+		poof.Color = MANIFEST.COLOR_WHITE
+		consumedItem = true
 		player:GetData().ManifestPreventAddItem = true
 		player:FlushQueueItem()
 		player:GetData().ManifestPreventAddItem = false
@@ -267,17 +269,17 @@ function MANIFEST:onItem(itemID, rng, player, flags, slot, customVarData)
 			if poolType == -1 then
 				poolType = ItemPoolType.POOL_TREASURE
 			end
-			local item = getManifestItem(player, rng, poolType)
+			local item = MANIFEST:GetManifestItem(player, rng, poolType)
 			local pedestal = Mod.Spawn.Collectible(item, pos, player)
 			optionsIndex = optionsIndex or pedestal:SetNewOptionsPickupIndex()
 			pedestal.OptionsPickupIndex = optionsIndex
-			pedestal:SetColor(MANIFEST_COLOR_WHITE, 15, 1, true, false)
+			pedestal:SetColor(MANIFEST.COLOR_WHITE, 15, 1, true, false)
 			Mod.SFXMan:Play(SoundEffect.SOUND_PORTAL_SPAWN)
 			player:SetActiveVarData(0, slot)
 			if Mod.Character.OXY_B:OxyBHasBirthright(player) then
 				local didCycleInit = pedestal:TryInitOptionCycle(1)
 				if not didCycleInit then
-					pedestal:AddCollectibleCycle(getManifestItem(player, rng, poolType))
+					pedestal:AddCollectibleCycle(MANIFEST:GetManifestItem(player, rng, poolType))
 				end
 			end
 		end

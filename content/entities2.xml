@@ -44,6 +44,12 @@
     <entity id="5" variant="300" name="Yummers 6" anm2path="pickup_yummers_6.anm2" subtype="855"
 		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
     </entity>
+    <entity id="5" variant="300" name="Pink String" anm2path="pickup_pink_string.anm2" subtype="856"
+		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
+    </entity>
+    <entity id="5" variant="300" name="Infused Pink String" anm2path="pickup_pink_string_infused.anm2" subtype="857"
+		friction="1" collisionMass="3" collisionRadius="12" numGridCollisionPoints="24" shadowSize="16">
+    </entity>
 
 	<!-- Slots -->
 	<entity anm2path="slot_vending_machine.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="28" friction="1" id="6" name="Vending Machine" numGridCollisionPoints="24" shadowSize="33" stageHP="0" variant="3784">

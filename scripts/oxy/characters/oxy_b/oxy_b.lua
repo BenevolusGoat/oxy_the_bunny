@@ -148,7 +148,6 @@ end
 
 Mod:AddPriorityCallback(ModCallbacks.MC_PRE_EFFECT_RENDER, CallbackPriority.LATE, OXY_B.RenderTail, OXY_B.SPECTER)
 
-local MANIFEST_COLOR_WHITE = Color(1, 1, 1, 1, 1, 73/255, 179/255)
 local TEN_SECONDS = 30 * 10
 
 function OXY_B:PeffectUpdate(player)
@@ -168,7 +167,7 @@ function OXY_B:PeffectUpdate(player)
 			player:AddInnateCollectible(Mod.Item.CHAINSAW.ID, 1, OXY_B.INNATE_GROUP)
 		else
 			specter.Visible = true
-			specter:SetColor(MANIFEST_COLOR_WHITE, 15, 1, true, false)
+			specter:SetColor(Mod.Item.MANIFEST.COLOR_WHITE, 15, 1, true, false)
 			player:ClearInnateItemGroup(OXY_B.INNATE_GROUP)
 		end
 	end

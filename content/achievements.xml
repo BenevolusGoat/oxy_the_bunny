@@ -25,6 +25,7 @@
 		Delirium
 		Mother
 		Beast
+		FullCompletion
 	-->
 	<!-- Oxy -->
 	<achievement name="Oxy" gfx="achievement_oxy.png" />
@@ -52,6 +53,7 @@
 	<achievement name="Manfiest" gfx="achievement_manifest.png" />
 	<achievement name="White Petal" gfx="achievement_white_petal.png" />
 	<achievement name="Red Keychain" gfx="achievement_red_keychain.png" />
+	<achievement name="Pink String" gfx="achievement_pink_string.png" />
 
 	<achievement name="Oxy Full Completion" gfx="achievement_oxy_thanks.png" />
 </achievements>

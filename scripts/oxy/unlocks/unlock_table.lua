@@ -56,20 +56,22 @@ OxyTheBunny.PlayerTypeToCompletionTable[Mod.PlayerType.OXY] = Mod.CompletionMark
 
 OxyTheBunny.Card.SOUL_OF_OXY.ACHIEVEMENT = achievement("Soul of Oxy")
 OxyTheBunny.Trinket.PASSAGE.ACHIEVEMENT = achievement("Passage")
---[[ Mega Satan Unlock Here ]]
+OxyTheBunny.Slot.VENDING_MACHINE.ACHIEVEMENT = achievement("Vending Machine")
 OxyTheBunny.Card.STEEL_CARD.ACHIEVEMENT = achievement("Steel Card")
 OxyTheBunny.Item.MANIFEST.ACHIEVEMENT = achievement("Manifest")
 OxyTheBunny.Trinket.WHITE_PETAL.ACHIEVEMENT = achievement("White Petal")
 OxyTheBunny.Item.RED_KEYCHAIN.ACHIEVEMENT = achievement("Red Keychain")
+OxyTheBunny.Card.PINK_STRING.ACHIEVEMENT = achievement("Pink String")
 
 OxyTheBunny.CompletionMarkToAchievement.OXY_B = {
-	--[CompletionType.MEGA_SATAN] = ,
+	[CompletionType.MEGA_SATAN] = Mod.Slot.VENDING_MACHINE.ACHIEVEMENT,
 	[CompletionType.ULTRA_GREEDIER] = Mod.Card.STEEL_CARD.ACHIEVEMENT,
 	[CompletionType.DELIRIUM] = Mod.Item.MANIFEST.ACHIEVEMENT,
 	[CompletionType.MOTHER] = Mod.Trinket.WHITE_PETAL.ACHIEVEMENT,
 	[CompletionType.BEAST] = Mod.Item.RED_KEYCHAIN.ACHIEVEMENT,
 	[CompletionType.TAINTED_GROUP1] = Mod.Card.SOUL_OF_OXY.ACHIEVEMENT,
 	[CompletionType.TAINTED_GROUP2] = Mod.Trinket.PASSAGE.ACHIEVEMENT,
+	[CompletionType.HARD_MARKS] = Mod.Card.PINK_STRING.ACHIEVEMENT
 }
 OxyTheBunny.PlayerTypeToCompletionTable[Mod.PlayerType.OXY_B] = Mod.CompletionMarkToAchievement.OXY_B
 

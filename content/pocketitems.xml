@@ -2,12 +2,12 @@
 	<card type="card" pickup="847" description="Multiplier" hud="Steel Card" name="Steel Card" achievement="Steel Card" mimiccharge="4" />
 	<card type="rune" pickup="848" description="Saw it off" hud="Soul of Oxy" name="Soul of Oxy" achievement="Soul of Oxy" mimiccharge="6" />
 	<card type="object" pickup="849" description="Rewind" hud="Cassette Tape" name="Cassette Tape" achievement="Cassette Tape" />
-	<card type="object" pickup="850" description="Yummers" hud="Yummers 1" name="Yummers 1" hidden="true" />
-	<card type="object" pickup="851" description="Yummers" hud="Yummers 2" name="Yummers 2" hidden="true" />
-	<card type="object" pickup="852" description="Yummers" hud="Yummers 3" name="Yummers 3" hidden="true" />
-	<card type="object" pickup="853" description="Yummers" hud="Yummers 4" name="Yummers 4" hidden="true" />
-	<card type="object" pickup="854" description="Yummers" hud="Yummers 5" name="Yummers 5" hidden="true" />
-	<card type="object" pickup="855" description="Yummers" hud="Yummers 6" name="Yummers 6" hidden="true" />
+	<card type="object" pickup="850" description="Speed Up" hud="Yummers 1" name="Energy Drink" hidden="true" />
+	<card type="object" pickup="851" description="Tears Up" hud="Yummers 2" name="Water Bottle" hidden="true" />
+	<card type="object" pickup="852" description="DMG Up" hud="Yummers 3" name="Snack Bag" hidden="true" />
+	<card type="object" pickup="853" description="Range Up" hud="Yummers 4" name="Milkshake" hidden="true" />
+	<card type="object" pickup="854" description="Shot Speed Up" hud="Yummers 5" name="Lemonade" hidden="true" />
+	<card type="object" pickup="855" description="Luck Up" hud="Yummers 6" name="Chocolate" hidden="true" />
 	<card type="object" pickup="856" description="Manipulate" hud="Pink String" name="Pink String" achievement="Pink String" />
 	<card type="object" pickup="857" description="Manipulate" hud="Infused Pink String" name="Infused Pink String" achievement="Pink String" hidden="true" />
 </pocketitems>

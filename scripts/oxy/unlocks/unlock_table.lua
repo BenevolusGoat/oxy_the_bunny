@@ -82,7 +82,13 @@ Mod:RegisterReplacementEntity({
 	OldVariant = {SlotVariant.SLOT_MACHINE},
 	NewType = EntityType.ENTITY_SLOT,
 	NewVariant = Mod.Slot.VENDING_MACHINE.ID,
-	ReplacementChance = 0.25,
+	ReplacementChance = function ()
+		if Mod.Room():GetType() == RoomType.ROOM_ARCADE then
+			return 0.2
+		else
+			return 0.05
+		end
+	end,
 	Achievement = Mod.Slot.VENDING_MACHINE.ACHIEVEMENT
 })
 

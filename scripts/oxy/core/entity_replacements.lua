@@ -14,9 +14,9 @@ local allowedRoomSpawnTypes = {}
 ---@field NewType EntityType
 ---@field NewVariant integer | fun(rng: RNG, variant: integer, gridIndex: integer): integer
 ---@field NewSubtype integer | nil | fun(rng: RNG, subtype: integer, gridIndex: integer): integer
----@field ReplacementChance number| nil | fun(variant: PickupVariant, subtype: integer): number
+---@field ReplacementChance number| nil | fun(variant: integer, subtype: integer): number
 ---@field Achievement Achievement | nil | fun(): boolean
----@field PostRollReplacement nil | fun(rng: RNG, rollSuccess: boolean, entType: EntityType, variant: PickupVariant, subtype: integer, gridIndex: integer)
+---@field PostRollReplacement nil | fun(rng: RNG, rollSuccess: boolean, entType: EntityType, variant: integer, subtype: integer, gridIndex: integer)
 
 ---@class EntityReplacementInput: EntityReplacement
 ---@field OldType EntityType[]

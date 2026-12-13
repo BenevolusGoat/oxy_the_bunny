@@ -54,8 +54,8 @@
 	<entity id="1000" variant="3784" name="Oxy's Chainsaw" anm2path="weapon_oxy_chainsaw.anm2"
 		friction="1" collisionMass="3" collisionRadius="16" >
     </entity>
-    <entity id="1000" variant="3785" name="Gateway Portal" anm2path="effect_gateway.anm2"
-		friction="1" collisionMass="3" collisionRadius="16" >
+    <entity id="1000" variant="3785" name="Gateway Portal" anm2path="effect_gateway_portal.anm2"
+		friction="1" collisionMass="3" collisionRadius="32" >
     </entity>
     <entity id="1000" variant="3786" name="Specter" anm2path="effect_specter.anm2"
 		friction="1" shadowSize="12" >

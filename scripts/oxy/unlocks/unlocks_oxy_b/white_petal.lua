@@ -29,7 +29,7 @@ function WHITE_PETAL:ReplaceAngelRooms(targetIdx, dimension)
 			0,
 			0,
 			nil,
-			500
+			3786
 		)
 		roomDesc.Data = newRoomConfig
 	end

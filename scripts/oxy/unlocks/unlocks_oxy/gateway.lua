@@ -1,3 +1,5 @@
+--#region Variables
+
 local Mod = OxyTheBunny
 
 local GATEWAY = {}
@@ -5,7 +7,8 @@ local GATEWAY = {}
 OxyTheBunny.Item.GATEWAY = GATEWAY
 
 GATEWAY.ID = Isaac.GetItemIdByName("Gateway")
-GATEWAY.EFFECT = Isaac.GetEntityVariantByName("Gateway Portal")
+GATEWAY.PORTAL_EFFECT = Isaac.GetEntityVariantByName("Gateway Portal")
+GATEWAY.BACKDROP = Isaac.GetBackdropIdByName("Ancient Vault")
 
 local font = Font("font/teammeatfont10.fnt")
 local fontColor = KColor(1, 0.5, 1, 1)
@@ -15,7 +18,10 @@ keySpr:Play("ShopIdle")
 
 local TEN_SECONDS = 30 * 10
 local ONE_MINUTE = TEN_SECONDS * 6
-local dead_ends = {}
+
+--#endregion
+
+--#region Helpers
 
 function GATEWAY:GetTimeToLocate()
 	local stage = Mod.Level:GetStage()
@@ -33,34 +39,71 @@ function GATEWAY:CanSpawnGateway()
 		and stage ~= LevelStage.STAGE8
 end
 
+function GATEWAY:InAncientVault()
+	local level = Mod.Level
+	local roomDesc = level:GetCurrentRoomDesc()
+	return roomDesc.Data.Type == RoomType.ROOM_DICE
+		and roomDesc.Data.Subtype == 3786
+end
+
+---@param rng RNG
+function GATEWAY:PickAncientVault(rng)
+	return RoomConfig.GetRandomRoom(
+		rng:Next(),
+		false,
+		StbType.SPECIAL_ROOMS,
+		RoomType.ROOM_DICE,
+		RoomShape.ROOMSHAPE_1x1,
+		nil,
+		nil,
+		0,
+		0,
+		nil,
+		3786
+	)
+end
+
+--#endregion
+
+--#region Spawning Portal
+
 function GATEWAY:OnNewFloor()
 	--print("NEW_LEVEL")
 	if GATEWAY:CanSpawnGateway() then
 		local floor_save = Mod:FloorSave()
 		floor_save.GatewayTimer = GATEWAY:GetTimeToLocate()
 		local rooms = Mod.Level:GetRooms()
+		local dead_ends = {}
+		local dead_ends_special = {}
 		for i = 0, #rooms - 1 do
 			local roomDesc = rooms:Get(i)
-			--print("ListIndex:", roomDesc.ListIndex, "Neighbors:", #roomDesc:GetNeighboringRooms())
+			if #roomDesc:GetNeighboringRooms() == 1
+				and roomDesc.Data.Type ~= RoomType.ROOM_SUPERSECRET
+				and roomDesc.Data.Type ~= RoomType.ROOM_BOSS
+			then
+				if roomDesc.Data.Type == RoomType.ROOM_DEFAULT then
+					dead_ends[#dead_ends+1] = roomDesc.ListIndex
+				else
+					dead_ends_special[#dead_ends_special+1] = roomDesc.ListIndex
+				end
+			end
 		end
-		--[[ for _, listIndex in ipairs(dead_ends) do
-			local roomDesc = rooms:Get(listIndex)
-			print(roomDesc.Data.Type, roomDesc.GridIndex, roomDesc.ListIndex)
-		end ]]
+		local listIndex
+		local rng = Isaac.GetPlayer():GetCollectibleRNG(GATEWAY.ID)
+		if #dead_ends == 0 then
+			dead_ends = dead_ends_special
+		end
+		if #dead_ends == 0 or Mod.Level:GetStage() == LevelStage.STAGE7 then
+			listIndex = Mod.Level:GetRandomRoomIndex(false, rng:Next())
+		else
+			Mod:ShuffleTable(dead_ends, rng)
+			listIndex = dead_ends[1]
+		end
+		floor_save.GatewayListIndex = listIndex
 	end
 end
 
 Mod:AddCallback(ModCallbacks.MC_POST_NEW_LEVEL, GATEWAY.OnNewFloor)
-
-function GATEWAY:ChooseDeadEnd(levelGen)
-	--print("LAYOUT_GENERATED")
-	Mod:ClearTable(dead_ends)
-	for _, levelGenRoom in ipairs(levelGen:GetAllRooms()) do
-		--print("ListIndex:", levelGenRoom:GenerationIndex(), "Neighbors:", #levelGenRoom:Neighbors())
-	end
-end
-
-Mod:AddCallback(ModCallbacks.MC_POST_LEVEL_LAYOUT_GENERATED, GATEWAY.ChooseDeadEnd)
 
 function GATEWAY:TickDownTimer()
 	local floor_save = Mod.SaveManager.TryGetFloorSave()
@@ -70,13 +113,14 @@ function GATEWAY:TickDownTimer()
 		else
 			Mod.SFXMan:Play(SoundEffect.SOUND_FART)
 			floor_save.GatewayTimer = nil
+			floor_save.GatewayListIndex = nil
 		end
 	end
 end
 
 Mod:AddCallback(ModCallbacks.MC_POST_UPDATE, GATEWAY.TickDownTimer)
 
-function GATEWAY:ShowTimer()
+--[[ function GATEWAY:ShowTimer()
 	if PlayerManager.AnyoneHasCollectible(GATEWAY.ID) then
 		local curTime = Mod:FloorSave().GatewayTimer
 		if not curTime then return end
@@ -94,13 +138,159 @@ function GATEWAY:ShowTimer()
 	end
 end
 
-Mod:AddCallback(ModCallbacks.MC_POST_RENDER, GATEWAY.ShowTimer)
+Mod:AddCallback(ModCallbacks.MC_POST_RENDER, GATEWAY.ShowTimer) ]]
+
 
 function GATEWAY:EnterPortalRoom()
 	local floor_save = Mod.SaveManager.TryGetFloorSave()
-	if floor_save and floor_save.GatewayTimer and PlayerManager.AnyoneHasCollectible(GATEWAY.ID) then
-
+	if floor_save
+		and floor_save.GatewayListIndex
+		and Mod.Level:GetCurrentRoomDesc().ListIndex == floor_save.GatewayListIndex
+		and PlayerManager.AnyoneHasCollectible(GATEWAY.ID)
+		and not floor_save.GatewayEntered
+	then
+		local room_save = Mod:RoomSave()
+		local room = Mod.Room()
+		if not room_save.PortalIndex then
+			local attempts = 50
+			local pos
+			repeat
+				pos = room:GetGridIndex(room:FindFreePickupSpawnPosition(room:GetRandomPosition(40)))
+				attempts = attempts + 1
+			until room:CanSpawnObstacleAtPosition(pos, false) or attempts == 50
+			room_save.PortalIndex = pos
+		end
+		local pos = room:GetGridPosition(room_save.PortalIndex)
+		Mod.Spawn.Effect(GATEWAY.PORTAL_EFFECT, 0, pos)
 	end
 end
 
 Mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, GATEWAY.EnterPortalRoom)
+
+--#endregion
+
+--#region Portal
+
+function GATEWAY:OnPortalUpdate(portal)
+	local floor_save = Mod:FloorSave()
+	local teleport = Mod.Foreach.PlayerInRadius(portal.Position, portal.Size, function (player)
+		return true
+	end)
+	if teleport then
+		local level = Mod.Level
+		local roomIdx = level:GetCurrentRoomIndex()
+		if level:GetCurrentRoomIndex() > 0 then
+			floor_save.GatewayEntered = true
+			local vault = GATEWAY:PickAncientVault(portal:GetDropRNG())
+			level.DungeonReturnPosition = portal.Position
+			level.DungeonReturnRoomIndex = roomIdx
+			Isaac.ExecuteCommand("goto s.dice." .. vault.Variant)
+		else
+			Mod.Game:StartRoomTransition(level.DungeonReturnRoomIndex, Direction.NO_DIRECTION, RoomTransitionAnim.FADE)
+			Isaac.CreateTimer(function ()
+				Mod.Foreach.Player(function (player, index)
+					player.Position = level.DungeonReturnPosition
+				end)
+			end, 1, 1, true)
+		end
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, GATEWAY.OnPortalUpdate, GATEWAY.PORTAL_EFFECT)
+
+--#endregion
+
+--#region Ancient Vault
+
+function GATEWAY:EnterAncientVault()
+	if GATEWAY:InAncientVault() then
+		Mod.Room():SetBackdropType(GATEWAY.BACKDROP, 1)
+		local room = Mod.Room()
+		Mod.Foreach.Door(function (door, doorSlot)
+			room:RemoveDoor(doorSlot)
+		end)
+		local pos = Mod.Room():GetGridPosition(67) --lol
+		Mod.Spawn.Effect(GATEWAY.PORTAL_EFFECT, 0, pos)
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, GATEWAY.EnterAncientVault)
+
+local stopLoop = false
+
+function GATEWAY:GetCollectible()
+	if GATEWAY:InAncientVault() and Mod.Room():IsFirstVisit() and not stopLoop then
+		local rng = Isaac.GetPlayer():GetCollectibleRNG(GATEWAY.ID)
+		local itemPool = Mod.Game:GetItemPool()
+		local pool = itemPool:GetRandomPool(rng)
+		stopLoop = true
+		local item = itemPool:GetCollectible(pool, true, rng:Next(), CollectibleType.COLLECTIBLE_BREAKFAST)
+		stopLoop = false
+		return item
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_PRE_GET_COLLECTIBLE, GATEWAY.GetCollectible)
+
+local wall = "gfx/backdrop/gateway_bg_details"
+local floor = "gfx/backdrop/gateway_details"
+local allowBackdrop = false
+
+function GATEWAY:SpawnBackdrop(effect)
+	if GATEWAY:InAncientVault() then
+		local room = Mod.Room()
+		local topLeft = room:GetTopLeftPos()
+		local bottomRight = room:GetBottomRightPos()
+		local positions = {
+			Vector(topLeft.X, topLeft.Y) + Vector(-40, -40),
+			Vector(bottomRight.X, topLeft.Y) + Vector(40, -40),
+			Vector(topLeft.X, bottomRight.Y) + Vector(-40, 40),
+			Vector(bottomRight.X, bottomRight.Y) + Vector(40, 40),
+		}
+		local rng = Mod.GENERIC_RNG
+		for i = 1, 2 do
+			for j = 1, 4 do
+				allowBackdrop = true
+				local detail = Mod.Spawn.Effect(EffectVariant.BACKDROP_DECORATION, 0, positions[j])
+				allowBackdrop = false
+				local sprite = detail:GetSprite()
+				if j % 2 == 0 then
+					sprite.FlipX = true
+				end
+				if j > 2 then
+					sprite.FlipY = true
+				end
+				local suffix = ".anm2"
+				--1/4 chance to stay glowing
+				local glowing = true
+				if rng:RandomInt(4) > 0 then
+					suffix = "_dark.anm2"
+					glowing = false
+				end
+				local spritesheet = i == 1 and wall or floor
+				spritesheet = spritesheet .. suffix
+				sprite:Load(spritesheet, true)
+				sprite:Play(tostring(rng:RandomInt(4)))
+				if glowing then
+					sprite:SetRenderFlags(AnimRenderFlags.ENABLE_NULL_LAYER_LIGHTING)
+				end
+				if i == 2 then
+					detail.SortingLayer = SortingLayer.SORTING_BACKGROUND
+				end
+			end
+		end
+		effect:Remove()
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, GATEWAY.SpawnBackdrop, EffectVariant.DICE_FLOOR)
+
+function GATEWAY:StopNormalBackdrop(effect)
+	if GATEWAY:InAncientVault() and not allowBackdrop then
+		effect:Remove()
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, GATEWAY.StopNormalBackdrop, EffectVariant.BACKDROP_DECORATION)
+
+--#endregion

@@ -22,7 +22,7 @@ function SANCTUARY:ReplaceSecretRooms(slot, roomConfig, seed)
 			0,
 			0,
 			nil,
-			500
+			3786
 		)
 		if newRoomConfig then
 			return newRoomConfig

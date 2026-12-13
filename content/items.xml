@@ -12,7 +12,7 @@
 	<active id="9" name="Mutus Liber" achievement="Mutus Liber" description="Reusable Transmutation" gfx="mutus_liber.png" quality="2" maxcharges="4" tags="book" />
 	<passive id="10" name="Narcolepsy" achievement="Narcolepsy" description="I drag you back a sleepyhead" gfx="narcolepsy.png" quality="2" tags="lazarussharedglobal nogreed" cache="damage" />
 	<familiar id="11" name="Ophanim" achievement="Ophanim" description="Be not afraid" gfx="ophanim.png" quality="4" tags="summonable" />
-	<familiar id="12" name="Gateway" achievement="Gateway" description="Unstable pocket dimension" gfx="gateway.png" quality="3" tags="" />
+	<familiar id="12" name="Gateway" achievement="Gateway" description="Unstable pocket dimension" gfx="gateway.png" quality="3" tags="nogreed" />
 
 	<!-- Trinkets -->
 	<trinket id="0" name="Tuft of Fur" achievement="Tuft of Fur" description="Fluffy...Hairy..." gfx="tuft_of_fur.png" />

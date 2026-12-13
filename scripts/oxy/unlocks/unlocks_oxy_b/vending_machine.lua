@@ -51,6 +51,8 @@ VENDING_MACHINE.ConsumableToNull = {
 	[VENDING_MACHINE.ConsumableIDs.CHOCOLATE] = Isaac.GetNullItemIdByName("vending machine luck"),
 }
 
+VENDING_MACHINE.SFX_FOOD = Isaac.GetSoundIdByName("Oxy Consume Food")
+
 function VENDING_MACHINE:OnCollision(slot, collider)
 	local player = collider:ToPlayer()
 	if player and player:GetNumCoins() >= 5 and slot:GetState() == SlotState.IDLE then
@@ -142,8 +144,22 @@ end
 
 Mod:AddCallback(ModCallbacks.MC_PRE_SLOT_CREATE_EXPLOSION_DROPS, VENDING_MACHINE.ExplosionDrops, VENDING_MACHINE.ID)
 
+function VENDING_MACHINE:OnNewFloor(player)
+	local effects = player:GetEffects()
+	for _, null in pairs(VENDING_MACHINE.ConsumableToNull) do
+		effects:RemoveNullEffect(null, -1)
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_POST_PLAYER_NEW_LEVEL, VENDING_MACHINE.OnNewFloor)
+
 function VENDING_MACHINE:OnConsumableUse(card, player)
 	player:AddNullItemEffect(VENDING_MACHINE.ConsumableToNull[card])
+	if card == VENDING_MACHINE.ConsumableIDs.CHOCOLATE or card == VENDING_MACHINE.ConsumableIDs.SNACK_BAG then
+		Mod.SFXMan:Play(VENDING_MACHINE.SFX_FOOD, 1, 2, false, 1)
+	else
+		Mod.SFXMan:Play(SoundEffect.SOUND_VAMP_GULP, 1, 2, false, 0.9)
+	end
 end
 
 for _, card in pairs(VENDING_MACHINE.ConsumableIDs) do

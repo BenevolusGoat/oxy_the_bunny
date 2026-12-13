@@ -10,6 +10,8 @@ CHAINSAW.ID = Isaac.GetItemIdByName("Chainsaw")
 CHAINSAW.NULL_ID = Isaac.GetNullItemIdByName("chainsaw stats")
 CHAINSAW.KNIFE = Isaac.GetEntityVariantByName("Oxy's Chainsaw")
 
+CHAINSAW.SFX_SWING = Isaac.GetSoundIdByName("Chainsaw Swing")
+
 CHAINSAW.DEFAULT_HIT_COUNTDOWN = 3
 
 local BACKGROUND_BUGS = Mod:Set({
@@ -252,7 +254,7 @@ local function damageInCapsule(chainsaw, capsule, damage, source, tearFlags, hit
 						npc:AddVelocity(vel)
 					end
 				else
-					Mod.SFXMan:Play(SoundEffect.SOUND_MEATY_DEATHS)
+					Mod.SFXMan:Play(SoundEffect.SOUND_MEATY_DEATHS, 0.5)
 				end
 			end
 			hitEnemies[ent.Index] = true
@@ -335,7 +337,8 @@ function CHAINSAW:ChainsawUpdate(chainsaw)
 	chainsaw.Position = chainsaw.Parent.Position
 
 	if sprite:IsEventTriggered("SwingSound") or sprite:IsEventTriggered("Swing") then
-		Mod.SFXMan:Play(SoundEffect.SOUND_SWORD_SPIN)
+		local sfx = Mod.GENERIC_RNG:RandomInt(0, 2)
+		Mod.SFXMan:Play(CHAINSAW.SFX_SWING, 1.25, 2, false, 0.9 + sfx * 0.1)
 		local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
 		if player then
 			local data = CHAINSAW:GetPlayerData(player)

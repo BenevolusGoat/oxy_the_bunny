@@ -9,6 +9,7 @@ OxyTheBunny.Item.GATEWAY = GATEWAY
 GATEWAY.ID = Isaac.GetItemIdByName("Gateway")
 GATEWAY.PORTAL_EFFECT = Isaac.GetEntityVariantByName("Gateway Portal")
 GATEWAY.BACKDROP = Isaac.GetBackdropIdByName("Ancient Vault")
+GATEWAY.PORTAL_SFX = Isaac.GetSoundIdByName("Gateway Portal Loop")
 
 local font = Font("font/teammeatfont10.fnt")
 local fontColor = KColor(1, 0.5, 1, 1)
@@ -20,6 +21,7 @@ local ANCIENT_VAULT_PORTAL_SPAWN = 37
 
 local TEN_SECONDS = 30 * 10
 local ONE_MINUTE = TEN_SECONDS * 6
+local lastTimeCounter = 0
 
 --#endregion
 
@@ -70,7 +72,6 @@ end
 --#region Spawning Portal
 
 function GATEWAY:OnNewFloor()
-	--print("NEW_LEVEL")
 	if GATEWAY:CanSpawnGateway() then
 		local floor_save = Mod:FloorSave()
 		floor_save.GatewayTimer = GATEWAY:GetTimeToLocate()
@@ -79,8 +80,15 @@ function GATEWAY:OnNewFloor()
 		local dead_ends_special = {}
 		for i = 0, #rooms - 1 do
 			local roomDesc = rooms:Get(i)
-			if #roomDesc:GetNeighboringRooms() == 1
-				and roomDesc.Data.Type ~= RoomType.ROOM_SUPERSECRET
+			local neighbors = roomDesc:GetNeighboringRooms()
+			local numNeighbors = 0
+			for _, _ in pairs(neighbors) do
+				numNeighbors = numNeighbors + 1
+				if numNeighbors > 1 then
+					goto skipRoom
+				end
+			end
+			if roomDesc.Data.Type ~= RoomType.ROOM_SUPERSECRET
 				and roomDesc.Data.Type ~= RoomType.ROOM_BOSS
 			then
 				if roomDesc.Data.Type == RoomType.ROOM_DEFAULT then
@@ -89,6 +97,7 @@ function GATEWAY:OnNewFloor()
 					dead_ends_special[#dead_ends_special+1] = roomDesc.ListIndex
 				end
 			end
+			::skipRoom::
 		end
 		local listIndex
 		local rng = Isaac.GetPlayer():GetCollectibleRNG(GATEWAY.ID)
@@ -117,6 +126,14 @@ function GATEWAY:TickDownTimer()
 			floor_save.GatewayTimer = nil
 			floor_save.GatewayListIndex = nil
 		end
+	end
+	if #Isaac.FindByType(EntityType.ENTITY_EFFECT, GATEWAY.PORTAL_EFFECT) == 0
+		and Mod.SFXMan:IsPlaying(GATEWAY.PORTAL_SFX)
+	then
+		Mod.SFXMan:Stop(GATEWAY.PORTAL_SFX)
+	end
+	if GATEWAY:InAncientVault() then
+		Mod.Game.TimeCounter = lastTimeCounter
 	end
 end
 
@@ -178,6 +195,9 @@ function GATEWAY:OnPortalUpdate(portal)
 	local teleport = Mod.Foreach.PlayerInRadius(portal.Position, portal.Size, function (player)
 		return true
 	end)
+	if not Mod.SFXMan:IsPlaying(GATEWAY.PORTAL_SFX) then
+		Mod.SFXMan:Play(GATEWAY.PORTAL_SFX, 0.25, 2, true)
+	end
 	if teleport then
 		local level = Mod.Level
 		local roomIdx = level:GetCurrentRoomIndex()
@@ -186,6 +206,8 @@ function GATEWAY:OnPortalUpdate(portal)
 			local vault = GATEWAY:PickAncientVault(portal:GetDropRNG())
 			level.DungeonReturnPosition = portal.Position
 			level.DungeonReturnRoomIndex = roomIdx
+			floor_save.GatewayTimer = nil
+			floor_save.GatewayListIndex = nil
 			Isaac.ExecuteCommand("goto s.dice." .. vault.Variant)
 		else
 			Mod.Game:StartRoomTransition(level.DungeonReturnRoomIndex, Direction.NO_DIRECTION, RoomTransitionAnim.FADE)
@@ -206,6 +228,7 @@ Mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, GATEWAY.OnPortalUpdate, GATE
 
 function GATEWAY:EnterAncientVault()
 	if GATEWAY:InAncientVault() then
+		lastTimeCounter = Mod.Game.TimeCounter
 		Mod.Room():SetBackdropType(GATEWAY.BACKDROP, 1)
 		local room = Mod.Room()
 		Mod.Foreach.Door(function (door, doorSlot)

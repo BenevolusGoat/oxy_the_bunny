@@ -1,0 +1,11 @@
+<sounds root="sfx/">
+    <sound name="Chainsaw Swing">
+        <sample weight="1" path="chainsaw_swing.wav" />
+    </sound>
+    <sound name="Gateway Portal Loop">
+        <sample weight="1" path="gateway_portal_loop.wav" />
+    </sound>
+    <sound name="Oxy Consume Food">
+        <sample weight="1" path="terraria_food_use.wav" />
+    </sound>
+</sounds>

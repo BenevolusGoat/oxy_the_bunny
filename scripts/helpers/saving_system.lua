@@ -3,11 +3,19 @@ function OxyTheBunny:GameSave()
 end
 
 function OxyTheBunny:RunSave(ent)
-	return EntitySaveStateManager.GetEntityData(OxyTheBunny, ent)
+	if ent then
+		return EntitySaveStateManager.GetEntityData(OxyTheBunny, ent)
+	else
+		return OxyTheBunny.SaveManager.GetRunSave()
+	end
 end
 
 function OxyTheBunny:TryGetRunSave(ent)
-	return EntitySaveStateManager.TryGetEntityData(OxyTheBunny, ent)
+	if ent then
+		return EntitySaveStateManager.TryGetEntityData(OxyTheBunny, ent)
+	else
+		return OxyTheBunny.SaveManager.TryGetRunSave()
+	end
 end
 
 ---@param ent? Entity  @If an entity is provided, returns an entity specific save within the floor save. Otherwise, returns arbitrary data in the save not attached to an entity.

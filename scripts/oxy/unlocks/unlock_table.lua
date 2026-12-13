@@ -77,4 +77,13 @@ OxyTheBunny.PlayerTypeToCompletionTable[Mod.PlayerType.OXY_B] = Mod.CompletionMa
 
 OxyTheBunny.ACHIEVEMENT_COMPLETION = achievement("Oxy Full Completion")
 
+Mod:RegisterReplacementEntity({
+	OldType = {EntityType.ENTITY_SLOT},
+	OldVariant = {SlotVariant.SLOT_MACHINE},
+	NewType = EntityType.ENTITY_SLOT,
+	NewVariant = Mod.Slot.VENDING_MACHINE.ID,
+	ReplacementChance = 0.25,
+	Achievement = Mod.Slot.VENDING_MACHINE.ACHIEVEMENT
+})
+
 --#endregion

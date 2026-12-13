@@ -53,7 +53,7 @@
 
 	<!-- Slots -->
 	<entity id="6" variant="3784" name="Vending Machine" anm2path="slot_vending_machine.anm2"
-		friction="1" collisionMass="3" collisionRadius="28" numGridCollisionPoints="24" shadowSize="32" >
+		friction="1" collisionMass="3" collisionRadius="16" numGridCollisionPoints="24" shadowSize="32" >
     </entity>
 
 	<!-- Effects -->

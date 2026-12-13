@@ -80,6 +80,7 @@ function VENDING_MACHINE:OnSlotInit(slot)
 	local rng = RNG(slot.InitSeed)
 	local color = vendingMachineColors[rng:RandomInt(#vendingMachineColors) + 1]
 	slot:GetSprite():ReplaceSpritesheet(0, "gfx/items/slots/slot_vendingmachine_" .. color .. ".png", true)
+	slot.PositionOffset = Vector(0, -8) --Dunno why slots have this but they do
 end
 
 Mod:AddCallback(ModCallbacks.MC_POST_SLOT_INIT, VENDING_MACHINE.OnSlotInit, VENDING_MACHINE.ID)
@@ -88,7 +89,7 @@ function VENDING_MACHINE:OnSlotUpdate(slot)
 	local sprite = slot:GetSprite()
 	local state = slot:GetState()
 	if slot.FrameCount == 1 then
-		slot:SetSize(28, Vector(1, 0.5), 24)
+		slot:SetSize(16, Vector(1.5, 0.5), 24)
 	end
 	if state == SlotState.CHOICE then
 		if sprite:IsFinished("Initiate") then

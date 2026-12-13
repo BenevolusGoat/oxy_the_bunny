@@ -134,7 +134,8 @@ local tools = {
 local core = {
 	"custom_callbacks",
 	"console_commands",
-	"hair_costumes"
+	"hair_costumes",
+	"entity_replacements"
 }
 
 local config = {

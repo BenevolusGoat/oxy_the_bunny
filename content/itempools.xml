@@ -7,6 +7,7 @@
 		<Item Name="Red Keychain" Weight="0.2" DecreaseBy="0.2" RemoveOn="0.1"/>
 		<Item Name="Narcolepsy" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 		<Item Name="Mutus Liber" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
+		<Item Name="Gateway" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 	</Pool>
 	<Pool Name="shop">
 		<Item Name="Mutus Liber" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
@@ -22,14 +23,17 @@
 		<Item Name="Chainsaw" Weight="0.5" DecreaseBy="0.5" RemoveOn="0.1"/>
 	</Pool>
 	<Pool Name="angel">
+		<Item Name="Ophanim" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 		<Item Name="Little Oxy" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 		<Item Name="Chainsaw" Weight="0.5" DecreaseBy="0.5" RemoveOn="0.1"/>
 		<Item Name="Manifest" Weight="0.2" DecreaseBy="0.2" RemoveOn="0.1"/>
+		<Item Name="Gateway" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 	</Pool>
 	<Pool Name="secret">
 		<Item Name="Manifest" Weight="0.2" DecreaseBy="0.2" RemoveOn="0.1"/>
 		<Item Name="Sanctuary" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 		<Item Name="Red Keychain" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
+		<Item Name="Gateway" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 	</Pool>
 	<Pool Name="craneGame">
 		<Item Name="Chainsaw" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
@@ -40,6 +44,7 @@
 	</Pool>
 	<Pool Name="keyMaster">
 		<Item Name="Red Keychain" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
+		<Item Name="Gateway" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>
 	</Pool>
 	<Pool Name="goldenChest">
 		<Item Name="Bodysuit" Weight="1" DecreaseBy="1" RemoveOn="0.1"/>

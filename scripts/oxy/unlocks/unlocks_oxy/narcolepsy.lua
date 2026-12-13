@@ -41,26 +41,22 @@ Mod:AddCallback(ModCallbacks.MC_POST_CURSE_EVAL, NARCOLEPSY.CurseOfDarkness)
 
 --#region Narcolepsy in all pools during Curse of Darkness
 
-local tempNarcolepsyActive = false
-
 function NARCOLEPSY:InsertIntoPoolDuringDarkness()
 	local itemPool = Mod.Game:GetItemPool()
 	local curses = Mod.Level:GetCurses()
-	if not itemPool:CanSpawnCollectible(NARCOLEPSY.ID, false) then return end
-	if Mod:HasBitFlags(curses, LevelCurse.CURSE_OF_DARKNESS)
-		and not tempNarcolepsyActive
-	then
+	local canSpawnNarc = itemPool:CanSpawnCollectible(NARCOLEPSY.ID, false)
+	local run_save = Mod:RunSave()
+	local darknessActive = Mod:HasBitFlags(curses, LevelCurse.CURSE_OF_DARKNESS)
+	if darknessActive and canSpawnNarc and not run_save.TempNarcolepsyInPools then
 		for poolType = 0, itemPool:GetNumItemPools() - 1 do
 			itemPool:AddTemporaryCollectible(poolType, NARCOLEPSY.TEMP_POOL_ITEM)
 		end
-		tempNarcolepsyActive = true
-	elseif not Mod:HasBitFlags(curses, LevelCurse.CURSE_OF_DARKNESS)
-		and tempNarcolepsyActive
-	then
+		run_save.TempNarcolepsyInPools = true
+	elseif (not darknessActive or not canSpawnNarc) and run_save.TempNarcolepsyInPools then
 		for poolType = 0, itemPool:GetNumItemPools() - 1 do
 			itemPool:RemoveTemporaryCollectible(poolType, NARCOLEPSY.TEMP_POOL_ITEM)
 		end
-		tempNarcolepsyActive = false
+		run_save.TempNarcolepsyInPools = false
 	end
 end
 

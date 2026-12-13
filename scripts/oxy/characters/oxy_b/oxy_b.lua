@@ -55,7 +55,7 @@ Mod:AddCallback(ModCallbacks.MC_EVALUATE_TEAR_HIT_PARAMS, OXY_B.FearEffect, Mod.
 
 ---@param player EntityPlayer
 function OXY_B:Specter(player)
-	if OXY_B:IsOxyB(player) then
+	if OXY_B:IsOxyB(player) and player:GetInnateCollectibleCount(Mod.Item.CHAINSAW.ID, OXY_B.INNATE_GROUP) > 0 then
 		return "gfx/effects/weapon_specter.png"
 	end
 end

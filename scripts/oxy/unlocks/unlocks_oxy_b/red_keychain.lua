@@ -30,6 +30,14 @@ RED_KEYCHAIN.DOOR_GRACE_PERIOD = 4
 
 --#region Helpers
 
+function RED_KEYCHAIN:GetMaxKeys()
+	local maxKeys = RED_KEYCHAIN.MAX_KEYS
+	if Mod.Level:GetAbsoluteStage() > LevelStage.STAGE3_2 then
+		maxKeys = RED_KEYCHAIN.MAX_KEYS + 2
+	end
+	return maxKeys
+end
+
 ---@param familiar EntityFamiliar
 function RED_KEYCHAIN:GetNumKeys(familiar)
 	return familiar.Keys
@@ -40,7 +48,7 @@ end
 function RED_KEYCHAIN:AddKeys(familiar, num)
 	Mod:DebugLog("Added", num, "keys to Red Keychain", familiar.InitSeed)
 	familiar.Keys = familiar.Keys + num
-	familiar:GetSprite():Play("FloatDown" .. Mod:Clamp(familiar.Keys, 1, RED_KEYCHAIN.MAX_KEYS))
+	familiar:GetSprite():Play("FloatDown" .. Mod:Clamp(familiar.Keys, 1, RED_KEYCHAIN:GetMaxKeys()))
 	if num < 0 then
 		local poof = Mod.Spawn.Poof01(0, familiar.Position, familiar)
 		poof.Color = RED_KEYCHAIN.POOF_COLOR
@@ -168,8 +176,9 @@ function RED_KEYCHAIN:OnFamiliarUpdate(familiar)
 	if not data.InitAnimation then
 		local numKeys = RED_KEYCHAIN:GetNumKeys(familiar)
 		if numKeys == 0 then
-			RED_KEYCHAIN:AddKeys(familiar, RED_KEYCHAIN.MAX_KEYS)
-			numKeys = RED_KEYCHAIN.MAX_KEYS
+			local maxKeys = RED_KEYCHAIN:GetMaxKeys()
+			RED_KEYCHAIN:AddKeys(familiar, maxKeys)
+			numKeys = maxKeys
 		end
 		familiar:GetSprite():Play("FloatDown" .. numKeys)
 		data.InitAnimation = true
@@ -424,7 +433,7 @@ Mod:AddCallback(ModCallbacks.MC_POST_PLAYER_NEW_LEVEL, RED_KEYCHAIN.ResetKeychai
 
 function RED_KEYCHAIN:ResetKeys()
 	Mod.Foreach.Familiar(function(familiar, index)
-		RED_KEYCHAIN:AddKeys(familiar, RED_KEYCHAIN.MAX_KEYS - RED_KEYCHAIN:GetNumKeys(familiar))
+		RED_KEYCHAIN:AddKeys(familiar, RED_KEYCHAIN:GetMaxKeys() - RED_KEYCHAIN:GetNumKeys(familiar))
 	end, RED_KEYCHAIN.FAMILIAR)
 end
 

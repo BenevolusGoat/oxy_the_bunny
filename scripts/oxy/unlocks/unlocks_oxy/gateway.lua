@@ -10,6 +10,7 @@ GATEWAY.ID = Isaac.GetItemIdByName("Gateway")
 GATEWAY.PORTAL_EFFECT = Isaac.GetEntityVariantByName("Gateway Portal")
 GATEWAY.BACKDROP = Isaac.GetBackdropIdByName("Ancient Vault")
 GATEWAY.PORTAL_SFX = Isaac.GetSoundIdByName("Gateway Portal Loop")
+GATEWAY.MUSIC = Isaac.GetMusicIdByName("Ancient Vault")
 
 local font = Font("font/teammeatfont10.fnt")
 local fontColor = KColor(1, 0.5, 1, 1)
@@ -226,15 +227,45 @@ Mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, GATEWAY.OnPortalUpdate, GATE
 
 --#region Ancient Vault
 
+function GATEWAY:HandleGrids()
+	local room = Mod.Room()
+	Mod.Foreach.Door(function (door, doorSlot)
+		room:RemoveDoor(doorSlot)
+	end)
+	Mod.Foreach.Grid(function (gridEnt, gridIndex)
+		local gridType = gridEnt:GetType()
+		if gridType == GridEntityType.GRID_DECORATION then
+			room:RemoveGridEntity(gridIndex, 0, false)
+			return
+		end
+		local sprite = gridEnt:GetSprite()
+		if gridType == GridEntityType.GRID_PILLAR then
+			local rng = Mod.GENERIC_RNG
+			sprite:Load("gfx/grid/grid_ancient_vault_pillar.anm2", true)
+			sprite:SetFrame("pillar", rng:RandomInt(3))
+			--25% chance to lose its glow
+			local glowRoll = rng:RandomInt(4)
+			if glowRoll == 0 then
+				sprite:GetLayer("glow"):SetVisible(false)
+			else
+				local glow = Mod.Spawn.Effect(EffectVariant.LIGHT, 0, gridEnt.Position)
+				glow:GetSprite().Color = Color(206 / 255, 61 / 255, 1, 1, 206 / 255, 61 / 255, 1)
+				glow.PositionOffset = sprite:GetNullFrame("*0"):GetPos()
+			end
+		elseif gridType == GridEntityType.GRID_PIT then
+			sprite:ReplaceSpritesheet(0, "gfx/grid/grid_pit_ancient_vault.png", true)
+		elseif gridEnt:IsBreakableRock() then
+			sprite:ReplaceSpritesheet(0, "gfx/grid/rocks_ancient_vault.png", true)
+		end
+	end)
+end
+
 function GATEWAY:EnterAncientVault()
 	if GATEWAY:InAncientVault() then
 		lastTimeCounter = Mod.Game.TimeCounter
 		Mod.Room():SetBackdropType(GATEWAY.BACKDROP, 1)
 		local room = Mod.Room()
-		Mod.Foreach.Door(function (door, doorSlot)
-			room:RemoveDoor(doorSlot)
-		end)
-		local pos = Mod.Room():GetGridPosition(ANCIENT_VAULT_PORTAL_SPAWN)
+		local pos = room:GetGridPosition(ANCIENT_VAULT_PORTAL_SPAWN)
 		Mod.Spawn.Effect(GATEWAY.PORTAL_EFFECT, 0, pos)
 		local optionsIndex
 		Mod.Foreach.Pickup(function (pickup, index)
@@ -243,13 +274,21 @@ function GATEWAY:EnterAncientVault()
 			end
 			pickup.OptionsPickupIndex = optionsIndex
 		end, PickupVariant.PICKUP_COLLECTIBLE)
-		Mod.Foreach.Grid(function (gridEnt, gridIndex)
-			room:RemoveGridEntity(gridIndex, 0, false)
-		end, GridEntityType.GRID_DECORATION)
+		GATEWAY:HandleGrids()
+		Mod.MusicMan:Play(GATEWAY.MUSIC, 1)
+		Mod.MusicMan:UpdateVolume()
 	end
 end
 
 Mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, GATEWAY.EnterAncientVault)
+
+function GATEWAY:OverrideMusic()
+	if Isaac.IsInGame() and GATEWAY:InAncientVault() then
+		return GATEWAY.MUSIC
+	end
+end
+
+Mod:AddCallback(ModCallbacks.MC_PRE_MUSIC_PLAY, GATEWAY.OverrideMusic)
 
 local stopLoop = false
 

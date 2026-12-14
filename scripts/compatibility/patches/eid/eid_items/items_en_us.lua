@@ -90,6 +90,7 @@ return function(modifiers)
 			Name = "Red Keychain",
 			Description = {
 				"{{Collectible580}} Spawns a keychain familiar that holds up to " .. Item.RED_KEYCHAIN.MAX_KEYS .. " keys",
+				"#Holds up to 5 keys starting from Womb I",
 				"#{{RedRoom}} Walking into red door outlines expends a key and creates a Red Room in its place",
 				"#{{RedRoom}} Red Rooms can be special rooms",
 				"#{{ErrorRoom}} Entering a room outside the 13x13 floor map teleports Isaac to the I AM ERROR room",

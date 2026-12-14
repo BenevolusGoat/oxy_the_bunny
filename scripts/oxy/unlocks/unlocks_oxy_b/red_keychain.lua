@@ -14,7 +14,7 @@ RED_KEYCHAIN.FAMILIAR = Isaac.GetEntityVariantByName("Red Keychain")
 local selectedDoors = {}
 
 --Maximum number of keys expected on Red Keychain
-RED_KEYCHAIN.MAX_KEYS = 5
+RED_KEYCHAIN.MAX_KEYS = 3
 --How long you need to press against the door outline to unlock it. 30 = 1 second
 RED_KEYCHAIN.DOOR_COLLISION_TIME = 30
 --Speed of the key animation

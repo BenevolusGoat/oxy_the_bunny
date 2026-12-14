@@ -4,6 +4,14 @@ local OXY_EID = Mod.EID_Support
 local DD = OXY_EID.DynamicDescriptions
 
 local modifiers = {
+	[Trinket.FOUR_LEAF_CLOVER.ID] = {
+		_modifier = function (descObj, str)
+			local player = EID.player
+			if player:HasCollectible(CollectibleType.COLLECTIBLE_TELEPORT) then
+				return str
+			end
+		end
+	}
 }
 
 local path = "scripts.compatibility.patches.eid.eid_trinkets.trinkets_"

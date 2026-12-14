@@ -12,7 +12,7 @@ BODYSUIT.SPEED_UP = 0.1
 ---@param player EntityPlayer
 function BODYSUIT:OnSpeedCache(player)
 	if player:HasCollectible(BODYSUIT.ID) then
-		player.MoveSpeed = math.max(player.MoveSpeed, BODYSUIT.SPEED_CAP) + (BODYSUIT.SPEED_UP * player:GetCollectibleNum(BODYSUIT.ID))
+		player.MoveSpeed = math.max(player.MoveSpeed, BODYSUIT.SPEED_CAP)
 	end
 end
 

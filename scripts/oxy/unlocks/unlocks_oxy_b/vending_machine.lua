@@ -16,13 +16,20 @@ VENDING_MACHINE.PrizeType = {
 	NUM_PRIZES = 6
 }
 
+OxyTheBunny.Card.ENERGY_DRINK = {ID = Isaac.GetCardIdByName("Energy Drink")}
+OxyTheBunny.Card.WATER_BOTTLE = {ID = Isaac.GetCardIdByName("Water Bottle")}
+OxyTheBunny.Card.SNACK_BAG = {ID = Isaac.GetCardIdByName("Snack Bag")}
+OxyTheBunny.Card.MILKSHAKE = {ID = Isaac.GetCardIdByName("Milkshake")}
+OxyTheBunny.Card.LEMONADE = {ID = Isaac.GetCardIdByName("Lemonade")}
+OxyTheBunny.Card.CHOCOLATE = {ID = Isaac.GetCardIdByName("Chocolate")}
+
 VENDING_MACHINE.ConsumableIDs = {
-	ENERGY_DRINK = Isaac.GetCardIdByName("Energy Drink"),
-	WATER_BOTTLE = Isaac.GetCardIdByName("Water Bottle"),
-	SNACK_BAG = Isaac.GetCardIdByName("Snack Bag"),
-	MILKSHAKE = Isaac.GetCardIdByName("Milkshake"),
-	LEMONADE = Isaac.GetCardIdByName("Lemonade"),
-	CHOCOLATE = Isaac.GetCardIdByName("Chocolate")
+	Mod.Card.ENERGY_DRINK,
+	Mod.Card.WATER_BOTTLE,
+	Mod.Card.SNACK_BAG,
+	Mod.Card.MILKSHAKE,
+	Mod.Card.LEMONADE,
+	Mod.Card.CHOCOLATE
 }
 
 VENDING_MACHINE.DESTROY_CHANCE = 0.1
@@ -34,21 +41,21 @@ local vendingMachineColors = {
 }
 
 VENDING_MACHINE.PrizeToConsumable = {
-	[VENDING_MACHINE.PrizeType.SPEED]		 = VENDING_MACHINE.ConsumableIDs.ENERGY_DRINK,
-	[VENDING_MACHINE.PrizeType.TEARS]		 = VENDING_MACHINE.ConsumableIDs.WATER_BOTTLE,
-	[VENDING_MACHINE.PrizeType.DAMAGE]		 = VENDING_MACHINE.ConsumableIDs.SNACK_BAG,
-	[VENDING_MACHINE.PrizeType.RANGE]		 = VENDING_MACHINE.ConsumableIDs.MILKSHAKE,
-	[VENDING_MACHINE.PrizeType.SHOT_SPEED]	 = VENDING_MACHINE.ConsumableIDs.LEMONADE,
-	[VENDING_MACHINE.PrizeType.LUCK]		 = VENDING_MACHINE.ConsumableIDs.CHOCOLATE,
+	[VENDING_MACHINE.PrizeType.SPEED]		 = Mod.Card.ENERGY_DRINK.ID,
+	[VENDING_MACHINE.PrizeType.TEARS]		 = Mod.Card.WATER_BOTTLE.ID,
+	[VENDING_MACHINE.PrizeType.DAMAGE]		 = Mod.Card.SNACK_BAG.ID,
+	[VENDING_MACHINE.PrizeType.RANGE]		 = Mod.Card.MILKSHAKE.ID,
+	[VENDING_MACHINE.PrizeType.SHOT_SPEED]	 = Mod.Card.LEMONADE.ID,
+	[VENDING_MACHINE.PrizeType.LUCK]		 = Mod.Card.CHOCOLATE.ID,
 }
 
 VENDING_MACHINE.ConsumableToNull = {
-	[VENDING_MACHINE.ConsumableIDs.ENERGY_DRINK] = Isaac.GetNullItemIdByName("vending machine speed"),
-	[VENDING_MACHINE.ConsumableIDs.WATER_BOTTLE] = Isaac.GetNullItemIdByName("vending machine tears"),
-	[VENDING_MACHINE.ConsumableIDs.SNACK_BAG] = Isaac.GetNullItemIdByName("vending machine damage"),
-	[VENDING_MACHINE.ConsumableIDs.MILKSHAKE] = Isaac.GetNullItemIdByName("vending machine range"),
-	[VENDING_MACHINE.ConsumableIDs.LEMONADE] = Isaac.GetNullItemIdByName("vending machine shotspeed"),
-	[VENDING_MACHINE.ConsumableIDs.CHOCOLATE] = Isaac.GetNullItemIdByName("vending machine luck"),
+	[Mod.Card.ENERGY_DRINK.ID] = Isaac.GetNullItemIdByName("vending machine speed"),
+	[Mod.Card.WATER_BOTTLE.ID] = Isaac.GetNullItemIdByName("vending machine tears"),
+	[Mod.Card.SNACK_BAG.ID] = Isaac.GetNullItemIdByName("vending machine damage"),
+	[Mod.Card.MILKSHAKE.ID] = Isaac.GetNullItemIdByName("vending machine range"),
+	[Mod.Card.LEMONADE.ID] = Isaac.GetNullItemIdByName("vending machine shotspeed"),
+	[Mod.Card.CHOCOLATE.ID] = Isaac.GetNullItemIdByName("vending machine luck"),
 }
 
 VENDING_MACHINE.SFX_FOOD = Isaac.GetSoundIdByName("Oxy Consume Food")
@@ -155,7 +162,7 @@ Mod:AddCallback(ModCallbacks.MC_POST_PLAYER_NEW_LEVEL, VENDING_MACHINE.OnNewFloo
 
 function VENDING_MACHINE:OnConsumableUse(card, player)
 	player:AddNullItemEffect(VENDING_MACHINE.ConsumableToNull[card])
-	if card == VENDING_MACHINE.ConsumableIDs.CHOCOLATE or card == VENDING_MACHINE.ConsumableIDs.SNACK_BAG then
+	if card == Mod.Card.CHOCOLATE.ID or card == Mod.Card.SNACK_BAG.ID then
 		Mod.SFXMan:Play(VENDING_MACHINE.SFX_FOOD, 1, 2, false, 1)
 	else
 		Mod.SFXMan:Play(SoundEffect.SOUND_VAMP_GULP, 1, 2, false, 0.9)

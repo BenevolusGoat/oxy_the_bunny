@@ -6,6 +6,7 @@ OxyTheBunny.Trinket.PASSAGE = PASSAGE
 
 PASSAGE.ID = Isaac.GetTrinketIdByName("Passage")
 
+---Doesn't work naturally on trinekts
 ---@param player EntityPlayer
 ---@param trinket TrinketType
 ---@param firstTime boolean

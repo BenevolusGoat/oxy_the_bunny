@@ -158,7 +158,8 @@ function OPHANIM:FamiliarCache(player)
 	local effects = player:GetEffects()
 	local numFamiliar = math.max(0, player:GetCollectibleNum(OPHANIM.ID) - 1)
 		+ effects:GetCollectibleEffectNum(OPHANIM.ID)
-	local heartBonus = player:GetHealthType() == HealthType.RED
+	local healthType = player:GetHealthType()
+	local heartBonus = healthType == HealthType.RED
 		and (player:GetMaxHearts() // 4)
 		or 1
 	if player:HasCollectible(OPHANIM.ID) then

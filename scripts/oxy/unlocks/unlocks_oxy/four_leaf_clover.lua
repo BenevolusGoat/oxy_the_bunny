@@ -80,18 +80,19 @@ function FOUR_LEAF_CLOVER:UpdateParTimes()
 	local hasTrinket = PlayerManager.AnyoneHasTrinket(FOUR_LEAF_CLOVER.ID)
 	local isAltPath = Mod.Level:GetStageType() >= StageType.STAGETYPE_REPENTANCE
 	local BOSS_RUSH_PAR_TIME_MODIFIED = isAltPath and BOSS_RUSH_PAR_TIME_ALT or BOSS_RUSH_PAR_TIME
+	local trinketMult = PlayerManager.GetTotalTrinketMultiplier(FOUR_LEAF_CLOVER.ID) + 1
 	if hasTrinket
 		and (
-			game.BossRushParTime < BOSS_RUSH_PAR_TIME_MODIFIED * 2
-			or game.BlueWombParTime < BLUE_WOMB_PAR_TIME * 2
+			game.BossRushParTime ~= BOSS_RUSH_PAR_TIME_MODIFIED * trinketMult
+			or game.BlueWombParTime ~= BLUE_WOMB_PAR_TIME * trinketMult
 		)
 	then
-		game.BossRushParTime = BOSS_RUSH_PAR_TIME_MODIFIED * 2
-		game.BlueWombParTime = BLUE_WOMB_PAR_TIME * 2
+		game.BossRushParTime = BOSS_RUSH_PAR_TIME_MODIFIED * trinketMult
+		game.BlueWombParTime = BLUE_WOMB_PAR_TIME * trinketMult
 	elseif not hasTrinket
 		and (
-			game.BossRushParTime >= BOSS_RUSH_PAR_TIME_MODIFIED * 2
-			or game.BlueWombParTime >= BLUE_WOMB_PAR_TIME * 2
+			game.BossRushParTime ~= BOSS_RUSH_PAR_TIME_MODIFIED
+			or game.BlueWombParTime ~= BLUE_WOMB_PAR_TIME
 		)
 	then
 		game.BossRushParTime = BOSS_RUSH_PAR_TIME_MODIFIED

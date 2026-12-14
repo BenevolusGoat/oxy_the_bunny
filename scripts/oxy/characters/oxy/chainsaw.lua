@@ -7,7 +7,6 @@ local CHAINSAW = {}
 OxyTheBunny.Item.CHAINSAW = CHAINSAW
 
 CHAINSAW.ID = Isaac.GetItemIdByName("Chainsaw")
-CHAINSAW.NULL_ID = Isaac.GetNullItemIdByName("chainsaw stats")
 CHAINSAW.KNIFE = Isaac.GetEntityVariantByName("Oxy's Chainsaw")
 
 CHAINSAW.SFX_SWING = Isaac.GetSoundIdByName("Chainsaw Swing")
@@ -591,12 +590,12 @@ Mod:AddPriorityCallback(ModCallbacks.MC_EVALUATE_CACHE, CallbackPriority.IMPORTA
 ---@param item CollectibleType
 local function updateChainsawStats(_, player, item)
 	local effects = player:GetEffects()
-	local hasNull = effects:HasNullEffect(CHAINSAW.NULL_ID)
+	local hasStats = effects:HasCollectibleEffect(CHAINSAW.ID)
 	local canUse = Mod.Item.CHAINSAW:CanUseChainsaw(player)
-	if canUse and not hasNull then
-		player:AddNullItemEffect(CHAINSAW.NULL_ID, false, 0, false)
-	elseif not canUse and hasNull then
-		player:GetEffects():RemoveNullEffect(CHAINSAW.NULL_ID, -1)
+	if canUse and not hasStats then
+		player:AddCollectibleEffect(CHAINSAW.ID, false, 0, false)
+	elseif not canUse and hasStats then
+		player:GetEffects():RemoveCollectibleEffect(CHAINSAW.ID, -1)
 	end
 end
 

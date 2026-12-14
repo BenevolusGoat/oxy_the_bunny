@@ -5,6 +5,24 @@ local Item = Mod.Item
 
 ---@type {[CollectibleType]: {_modifier: fun(descObj: EID_DescObj, ...: any): any}}
 local modifiers = {
+	[Item.MANIFEST.ID] = {
+		_modifier = function (descObj, desc)
+			local player = EID.player
+			if player:GetPlayerType() == Mod.PlayerType.OXY_B then
+				return desc
+			end
+		end
+	},
+	[Item.OPHANIM.ID] = {
+		_modifier = function (descObj, redDesc, noRedDesc)
+			local player = EID.player
+			if player:GetHealthType() == HealthType.RED then
+				return redDesc
+			else
+				return "{{Player" .. player:GetPlayerType() .. "}} " .. noRedDesc
+			end
+		end
+	}
 }
 
 local path = "scripts.compatibility.patches.eid.eid_items.items_"

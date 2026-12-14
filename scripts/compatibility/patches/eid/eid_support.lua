@@ -56,6 +56,15 @@ for _, card in pairs(Mod.Card) do
 		EID:addIcon("Card" .. card.ID, name, 0, metadata[1], metadata[2], metadata[3], metadata[4], cardFronts)
 	end
 end
+EID:addIcon("Card" .. Mod.Card.PINK_STRING.ID2, "Infused Pink String", 0, metadata[1], metadata[2], metadata[3], metadata[4], cardFronts)
+
+local transformationIcons = Sprite("gfx/ui/eid_oxy_transform_icons.anm2", true)
+EID:addIcon("OxyBunnysuit", "OxyBunnysuit", 0, 16, 16, 0, -1, transformationIcons)
+
+EID:createTransformation("OxyBunnysuit", "Bunny!")
+EID:assignTransformation("collectible", Mod.Item.BUNNY_EARS.ID, "OxyBunnysuit")
+EID:assignTransformation("collectible", Mod.Item.BODYSUIT.ID, "OxyBunnysuit")
+EID.TransformationData["OxyBunnysuit"] = {NumNeeded = 2}
 
 --#endregion
 

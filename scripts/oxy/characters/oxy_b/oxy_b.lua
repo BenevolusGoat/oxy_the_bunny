@@ -20,6 +20,8 @@ OXY_B.QUALITY_DOWN_CHANCE = {
 
 OXY_B.FEAR_COLOR = Color(0.5, 0.1, 0.5, 1.0, 0.0, 0.0, 0.0)
 
+OXY_B.IgnoreQualityDown = false
+
 local NUM_ATTEMPTS = 50
 
 ---@param player EntityPlayer
@@ -62,40 +64,36 @@ end
 
 Mod:AddPriorityCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, CallbackPriority.IMPORTANT, OXY_B.Specter)
 
-function OXY_B:WorseItems()
-	if Mod.Room():IsFirstVisit() and PlayerManager.AnyoneIsPlayerType(Mod.PlayerType.OXY_B) then
+function OXY_B:WorseItems(item, poolType, decrease, seed)
+	if PlayerManager.AnyoneIsPlayerType(Mod.PlayerType.OXY_B) and not OXY_B.IgnoreQualityDown then
 		local attempts = 0
 		local pool = Mod.Game:GetItemPool()
-		Mod.Foreach.Pickup(function (pickup, index)
-			if pickup:CanReroll()
-				and pickup.SubType ~= CollectibleType.COLLECTIBLE_NULL
-			then
-				local rng = RNG(pickup.InitSeed)
-				local item = pickup.SubType
-				local itemConfig = Mod.ItemConfig:GetCollectible(item)
-				local targetQuality = Mod:Clamp(itemConfig.Quality, 0, 4)
-				local chance = OXY_B.QUALITY_DOWN_CHANCE[targetQuality]
-				local poolType = Mod.Room():GetItemPool(rng:Next())
-				if poolType == -1 then
-					poolType = ItemPoolType.POOL_TREASURE
-				end
-				if rng:RandomFloat() < chance then
-					Mod:DebugLog("You got a worse quality item, bozo! Down from " .. targetQuality .. " to " .. targetQuality - 1)
-					Mod:DebugLog("Original item was", itemConfig.Name)
-					targetQuality = targetQuality - 1
-				end
-				while attempts < NUM_ATTEMPTS and Mod.ItemConfig:GetCollectible(item).Quality ~= targetQuality do
-					item = pool:GetCollectible(poolType, false, rng:Next(), CollectibleType.COLLECTIBLE_BREAKFAST)
-					attempts = attempts + 1
-				end
-				pool:RemoveCollectible(item)
-				pickup:Morph(EntityType.ENTITY_PICKUP, PickupVariant.PICKUP_COLLECTIBLE, item, true)
-			end
-		end, PickupVariant.PICKUP_COLLECTIBLE)
+		local rng = RNG(seed)
+		local itemConfig = Mod.ItemConfig:GetCollectible(item)
+		local targetQuality = Mod:Clamp(itemConfig.Quality, 0, 4)
+		local chance = OXY_B.QUALITY_DOWN_CHANCE[targetQuality]
+		if poolType == -1 then
+			poolType = ItemPoolType.POOL_TREASURE
+		end
+		if rng:RandomFloat() < chance then
+			Mod:DebugLog("You got a worse quality item, bozo! Down from " .. targetQuality .. " to " .. targetQuality - 1)
+			Mod:DebugLog("Original item was", itemConfig.Name)
+			targetQuality = targetQuality - 1
+		end
+		OXY_B.IgnoreQualityDown = true
+		while attempts < NUM_ATTEMPTS and Mod.ItemConfig:GetCollectible(item).Quality ~= targetQuality do
+			item = pool:GetCollectible(poolType, false, rng:Next(), CollectibleType.COLLECTIBLE_BREAKFAST)
+			attempts = attempts + 1
+		end
+		OXY_B.IgnoreQualityDown = false
+		if decrease then
+			pool:RemoveCollectible(item)
+		end
+		return item
 	end
 end
 
-Mod:AddPriorityCallback(ModCallbacks.MC_POST_NEW_ROOM, CallbackPriority.LATE, OXY_B.WorseItems)
+Mod:AddCallback(ModCallbacks.MC_POST_GET_COLLECTIBLE, OXY_B.WorseItems)
 
 ---@param player EntityPlayer
 function OXY_B:SpawnSpecter(player)

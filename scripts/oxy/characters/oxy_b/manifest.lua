@@ -195,7 +195,7 @@ function MANIFEST:EmitParticlesOnUpdate(pedestal)
 		local pos = pedestal.Position + pedestal.PositionOffset + itemOffset + itemSpritePos
 		for i = 1, 2 do
 			MANIFEST:SpawnManifestParticle(pos, pedestal)
-		end
+	end
 	end
 end
 
@@ -209,6 +209,7 @@ Mod:AddCallback(ModCallbacks.MC_POST_PICKUP_UPDATE, MANIFEST.EmitParticlesOnUpda
 ---@param rng RNG
 ---@param poolType ItemPoolType
 function MANIFEST:GetManifestItem(player, rng, poolType)
+	Mod.Character.OXY_B.IgnoreQualityDown = true
 	local pool = Mod.Game:GetItemPool()
 	local item = pool:GetCollectible(poolType, false, rng:Next(), CollectibleType.COLLECTIBLE_BREAKFAST)
 	local itemConfig = Mod.ItemConfig:GetCollectible(item)
@@ -227,6 +228,7 @@ function MANIFEST:GetManifestItem(player, rng, poolType)
 	end
 
 	pool:RemoveCollectible(item)
+	Mod.Character.OXY_B.IgnoreQualityDown = false
 	return item
 end
 

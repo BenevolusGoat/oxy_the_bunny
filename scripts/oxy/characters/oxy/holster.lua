@@ -82,7 +82,7 @@ function HOLSTER:EnableChainsawOnMaxCharge(player)
 	end
 end
 
-Mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, HOLSTER.EnableChainsawOnMaxCharge)
+Mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, HOLSTER.EnableChainsawOnMaxCharge, Mod.PlayerType.OXY)
 
 ---@param player EntityPlayer
 function HOLSTER:CropOffset(player, slot, offset, alpha, scale, chargebar)

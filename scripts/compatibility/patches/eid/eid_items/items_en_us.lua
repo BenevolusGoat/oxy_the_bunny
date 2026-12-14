@@ -8,7 +8,7 @@ return function(modifiers)
 			Name = "Bodysuit",
 			Description = {
 				"↑ {{Speed}} +0.1 Speed",
-				"#Raises Isaac's minimum {{Speed}} speed to 1.2"
+				"#{{Speed}} Isaac's speed cannot go below 1.2"
 			}
 		},
 		[Item.BUNNY_EARS.ID] = {

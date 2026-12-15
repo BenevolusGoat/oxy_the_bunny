@@ -1,6 +1,7 @@
 local Mod = OxyTheBunny
 
 local synergyList = {
+	"brimstone",
 	"c_section",
 	"chocolate_milk",
 	"compound_fracture",
@@ -20,6 +21,7 @@ local synergyList = {
 	"ipecac",
 	"isaacs_tears",
 	"jacobs_ladder",
+	"kidney_stone",
 	"lacryphagy",
 	"large_zit",
 	"lead_pencil",
@@ -32,6 +34,7 @@ local synergyList = {
 	"parasite",
 	"pop",
 	"sinus_infection",
+	"soy_milk",
 	"sulfuric_acid",
 	"tech_x",
 	"technology_2",

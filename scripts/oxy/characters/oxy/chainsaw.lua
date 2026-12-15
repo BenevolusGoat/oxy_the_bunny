@@ -144,6 +144,7 @@ end
 
 ---@param player EntityPlayer
 ---@param chainsaw EntityEffect
+---@param damageScale integer
 ---@param displacement integer
 local function updateChainsawParams(player, chainsaw, damageScale, displacement)
 	local data = CHAINSAW:GetChainsawData(chainsaw)
@@ -188,6 +189,20 @@ function CHAINSAW:SpawnChainsaw(player, angle, pos, damageScale, displacement)
 	sprite:Play("Swing", true)
 	chainsaw.Parent = player
 	return chainsaw
+end
+
+---@param player EntityPlayer
+function CHAINSAW:IsSoyMilkActive(player)
+	local weapon = player:GetWeapon(1)
+	local modifiers = weapon and weapon:GetModifiers()
+	local _, tears = Mod.Item.CHAINSAW:GetMaxFireDelay(player)
+	return weapon
+		and modifiers
+		and (
+			Mod:HasBitFlags(modifiers, WeaponModifier.SOY_MILK)
+			or Mod:HasBitFlags(modifiers, WeaponModifier.ALMOND_MILK)
+			or tears >= 30
+		)
 end
 
 --#endregion
@@ -374,8 +389,9 @@ function CHAINSAW:PeffectUpdate(player)
 	local canShoot = player:CanShoot()
 	local weapon = Isaac.GetPlayer():GetWeapon(1)
 	if canUseChainsaw then
-		data.MaxCharge = weapon ~= nil
-			and Isaac.RunCallback(Mod.ModCallbacks.CHAINSAW_GET_MAX_CHARGE, player)
+		local maxCharge = weapon and weapon:GetMaxCharge()
+		data.MaxCharge = Isaac.RunCallback(Mod.ModCallbacks.CHAINSAW_GET_MAX_CHARGE, player, weapon and weapon:GetMaxCharge())
+			or maxCharge
 			or 0
 		if data.MaxCharge == 0 then
 			data.Charge = 0
@@ -441,7 +457,7 @@ function CHAINSAW:GetMaxFireDelay(player)
 	local newMaxFireDelay = (30 / tears) - 1
 	maxFireDelay = newMaxFireDelay
 
-	return maxFireDelay
+	return maxFireDelay, tears
 end
 
 ---@param player EntityPlayer
@@ -467,20 +483,17 @@ function CHAINSAW:FireChainsaw(player, fireDir, angle, damageScale, displacement
 	local a1m = fireDir:GetAngleDegrees()
 	local a2m = chainsaw.Rotation
 	local angleDiff = math.min(a1m - a2m, 360 - a1m - a2m)
-	---@class ChainsawWeapon
-	local chainsawData = initChainsawWeapon(chainsaw)
+	local chainsawData = CHAINSAW:GetChainsawData(chainsaw)
 	chainsawData.MaxSwings = CHAINSAW:GetMaxSwings(player)
 	chainsawData.RotationOffset = angleDiff
-	chainsawData.DamageScale = damageScale
 	Mod:GetData(chainsaw).ChainsawData = chainsawData
 	return chainsawData
 end
 
 ---@param player EntityPlayer
----@param damageScale? number
 ---@return ChainsawWeapon[]
-function CHAINSAW:WeaponFire(player, damageScale)
-	damageScale = damageScale or 1
+function CHAINSAW:WeaponFire(player)
+	local damageScale = 1
 	local fireDir = Mod:GetAttackDirection(player, true, true)
 	local displacement = CHAINSAW:GetTearDisplacement(player, true)
 	local multiShotParams = player:GetMultiShotParams(WeaponType.WEAPON_KNIFE)
@@ -507,6 +520,8 @@ function CHAINSAW:WeaponFire(player, damageScale)
 	local weapon = player:GetWeapon(1)
 	---@cast weapon Weapon
 	weapon:SetFireDelay(maxFireDelay)
+	player:SetHeadDirection(Mod:VectorToDirection(fireDir), 16, true)
+	Isaac.RunCallback(Mod.ModCallbacks.POST_TRIGGER_CHAINSAW_FIRED, player, data, fireDir, weapons)
 	return weapons
 end
 
@@ -528,6 +543,7 @@ end
 
 ---@param player EntityPlayer
 function CHAINSAW:OnPlayerUpdate(player)
+	if RoomTransition.GetTransitionMode() ~= 0 then return end
 	local isShooting = Mod:IsShooting(player)
 	local data = CHAINSAW:GetPlayerData(player)
 	local chainsaws = CHAINSAW:GetChainsaws(player)
@@ -540,13 +556,36 @@ function CHAINSAW:OnPlayerUpdate(player)
 		---@cast weapon Weapon
 		local canFireChainsaw = Isaac.RunCallbackWithParam(Mod.ModCallbacks.CHAINSAW_CAN_FIRE, weapon:GetWeaponType(),
 			player, data, isShooting, onCooldown)
-		if canFireChainsaw ~= false
+		if data.MaxCharge > 0 then
+			local defaultBehaviour = canFireChainsaw == nil
+			if defaultBehaviour then
+				canFireChainsaw = not isShooting
+			end
+			if not canFireChainsaw and player:HasEntityFlags(EntityFlag.FLAG_INTERPOLATION_UPDATE) and data.Charge < data.MaxCharge then
+				data.Charge = data.Charge + 1
+			end
+			if canFireChainsaw
+				and (
+					defaultBehaviour and data.Charge >= data.MaxCharge
+					or not defaultBehaviour and data.Charge > 0
+				)
+			then
+				CHAINSAW:WeaponFire(player)
+				data.Charge = 0
+			elseif canFireChainsaw then
+				data.Charge = 0
+			end
+		elseif canFireChainsaw ~= false
 			and isShooting
 			and not onCooldown
 			and ((#chainsaws == 0) or player.MaxFireDelay <= 5.099)
 		then
 			CHAINSAW:WeaponFire(player)
 		end
+	end
+
+	if isShooting and #chainsaws > 0 then
+		player:SetHeadDirection(Mod:VectorToDirection(Mod:GetAttackDirection(player, true, true)), 2, true)
 	end
 
 	local fireDir = Mod:GetAttackDirection(player, true, true)
@@ -634,6 +673,7 @@ function CHAINSAW:RenderChargebar(player, offset)
 	if Mod.Room():GetRenderMode() ~= RenderMode.RENDER_WATER_REFLECT
 		and Options.ChargeBars
 		and CHAINSAW:CanUseChainsaw(player)
+		and not CHAINSAW:IsSoyMilkActive(player)
 	then
 		local renderPos = Mod:GetEntityRenderPos(player, offset)
 		local data = CHAINSAW:GetPlayerData(player)

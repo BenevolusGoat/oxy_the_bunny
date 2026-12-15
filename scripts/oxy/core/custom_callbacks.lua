@@ -14,6 +14,8 @@ OxyTheBunny.ModCallbacks = {
 	CHAINSAW_ON_ARC_PEAK = "OXY_CHAINSAW_ON_ARC_PEAK",
 	--(Vector FireDirection, integer FireAmount, EntityPlayer Player, integer NumFired, EntityEffect Chainsaw)
 	POST_CHAINSAW_FIRE = "OXY_POST_CHAINSAW_FIRE",
+	--(EntityPlayer Player, PlayerChainsawData, Vector FireDirection, ChainsawWeapon[])
+	POST_TRIGGER_CHAINSAW_FIRED = "OXY_POST_TRIGGER_CHAINSAW_FIRED",
 	--(EntityPlayer Player, MultiShotParams Params): string - Return a table of rotation offsets for extra chainsaws that only swing once
 	CHAINSAW_GET_EXTRA_SAWS = "OXY_CHAINSAW_GET_EXTRA_SAWS",
 	--(EntityPlayer Player): string - Return a string containing a png filepath to overwrite the spritesheet used by Chainsaw.

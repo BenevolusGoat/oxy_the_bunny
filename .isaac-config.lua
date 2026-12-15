@@ -32,8 +32,11 @@ return {
 			Args = {{Type = "EntityPlayer", Name = "player"}, {Type = "PlayerChainsawData", Name = "data"}, {Type = "boolean", Name = "isShooting"}, {Type = "boolean", Name = "onCooldown"}},
 			Returns = {{Type = "boolean"}}
 		},
+		POST_TRIGGER_CHAINSAW_FIRED = {
+			Args = {{Type = "EntityPlayer", Name = "player"}, {Type = "PlayerChainsawData", Name = "data"}, {Type = "Vector", Name = "fireDir"}, {Type = "ChainsawWeapon[]", Name = "chainsaws"}},
+		},
 		CHAINSAW_GET_MAX_CHARGE = {
-			Args = {{Type = "EntityPlayer", Name = "player"}},
+			Args = {{Type = "EntityPlayer", Name = "player"}, {Type = "number?", Name = "maxCharge"}},
 			Returns = {{Type = "number"}}
 		},
 	}

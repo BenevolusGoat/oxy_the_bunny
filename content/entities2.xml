@@ -57,7 +57,10 @@
     </entity>
 
 	<!-- Effects -->
-	<entity id="1000" variant="3784" name="Oxy's Chainsaw" anm2path="weapon_oxy_chainsaw.anm2"
+	<entity id="1000" variant="3784" subtype="0" name="Oxy's Chainsaw" anm2path="weapon_oxy_chainsaw.anm2"
+		friction="1" collisionMass="3" collisionRadius="16" >
+    </entity>
+	<entity id="1000" variant="3784" subtype="1" name="Oxy's Chainsaw Projectile" anm2path="weapon_oxy_chainsaw_projectile.anm2"
 		friction="1" collisionMass="3" collisionRadius="16" >
     </entity>
     <entity id="1000" variant="3785" name="Gateway Portal" anm2path="effect_gateway_portal.anm2"

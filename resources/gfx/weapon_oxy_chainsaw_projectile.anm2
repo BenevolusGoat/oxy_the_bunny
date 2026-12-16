@@ -1,0 +1,78 @@
+<AnimatedActor>
+    <Info CreatedBy="Unknown" CreatedOn="7/15/2026 1:39:43 AM" Fps="30" Version="3"/>
+    <Content>
+        <Spritesheets>
+            <Spritesheet Id="0" Path="effects/weapon_chainsaw_spin_projectile.png"/>
+        </Spritesheets>
+        <Layers>
+            <Layer Id="0" Name="main" SpritesheetId="0"/>
+            <Layer Id="1" Name="whoosh" SpritesheetId="0"/>
+        </Layers>
+        <Nulls>
+            <Null Id="0" Name="tip"/>
+            <Null Id="1" Name="Hit"/>
+            <Null Id="2" Name="Hit2"/>
+        </Nulls>
+        <Events>
+            <Event Id="0" Name="Retract 3"/>
+            <Event Id="1" Name="SwingSound"/>
+            <Event Id="2" Name="Retract 1"/>
+            <Event Id="3" Name="Swing"/>
+            <Event Id="4" Name="Retract 2"/>
+            <Event Id="5" Name="Detatch"/>
+        </Events>
+    </Content>
+    <Animations DefaultAnimation="Idle">
+        <Animation Name="Swing" FrameNum="3" Loop="false">
+            <RootAnimation>
+                <Frame XPosition="0" YPosition="0" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
+            </RootAnimation>
+            <LayerAnimations>
+                <LayerAnimation LayerId="1" Visible="true"/>
+                <LayerAnimation LayerId="0" Visible="true">
+                    <Frame XPivot="122" YPivot="77" XCrop="0" YCrop="0" Width="223" Height="138" XPosition="0" YPosition="0" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="90" Interpolated="false"/>
+                    <Frame XPivot="123" YPivot="49" XCrop="0" YCrop="306" Width="223" Height="138" XPosition="0" YPosition="-2" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="50" Interpolated="false"/>
+                    <Frame XPivot="123" YPivot="49" XCrop="0" YCrop="306" Width="223" Height="138" XPosition="0" YPosition="0" Delay="1" Visible="true" XScale="100" YScale="100" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="-24" Interpolated="false"/>
+                </LayerAnimation>
+            </LayerAnimations>
+            <NullAnimations>
+                <NullAnimation NullId="0" Visible="true">
+                    <Frame XPosition="1" YPosition="87" Delay="1" Visible="true" XScale="100" YScale="350" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="-90" Interpolated="false"/>
+                    <Frame XPosition="65" YPosition="109" Delay="1" Visible="false" XScale="300" YScale="300" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="-140" Interpolated="false"/>
+                    <Frame XPosition="73" YPosition="57" Delay="1" Visible="false" XScale="200" YScale="200" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="-180" Interpolated="false"/>
+                </NullAnimation>
+                <NullAnimation NullId="1" Visible="true">
+                    <Frame XPosition="0" YPosition="48" Delay="1" Visible="true" XScale="900" YScale="350" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="-90" Interpolated="false"/>
+                    <Frame XPosition="35" YPosition="34" Delay="1" Visible="true" XScale="900" YScale="350" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="-139" Interpolated="false"/>
+                    <Frame XPosition="47" YPosition="-22" Delay="1" Visible="true" XScale="900" YScale="350" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="-210" Interpolated="false"/>
+                </NullAnimation>
+                <NullAnimation NullId="2" Visible="true">
+                    <Frame XPosition="-14" YPosition="47" Delay="1" Visible="true" XScale="779" YScale="650" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="-72" Interpolated="false"/>
+                    <Frame XPosition="17" YPosition="43" Delay="1" Visible="true" XScale="779" YScale="650" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="-116" Interpolated="false"/>
+                    <Frame XPosition="48" YPosition="-4" Delay="1" Visible="true" XScale="779" YScale="650" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="-188" Interpolated="false"/>
+                </NullAnimation>
+            </NullAnimations>
+            <Triggers/>
+        </Animation>
+        <Animation Name="Spin" FrameNum="2" Loop="true">
+            <RootAnimation>
+                <Frame XPosition="0" YPosition="0" Delay="2" Visible="true" XScale="100" YScale="100" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
+            </RootAnimation>
+            <LayerAnimations>
+                <LayerAnimation LayerId="0" Visible="true">
+                    <Frame XPivot="123" YPivot="96" XCrop="0" YCrop="480" Width="224" Height="224" XPosition="0" YPosition="0" Delay="2" Visible="true" XScale="100" YScale="100" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
+                </LayerAnimation>
+            </LayerAnimations>
+            <NullAnimations>
+                <NullAnimation NullId="0" Visible="true">
+                    <Frame XPosition="0" YPosition="0" Delay="2" Visible="true" XScale="2200" YScale="2200" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
+                </NullAnimation>
+                <NullAnimation NullId="1" Visible="true">
+                    <Frame XPosition="0" YPosition="0" Delay="2" Visible="true" XScale="1800" YScale="1800" RedTint="255" GreenTint="255" BlueTint="255" AlphaTint="255" RedOffset="0" GreenOffset="0" BlueOffset="0" Rotation="0" Interpolated="false"/>
+                </NullAnimation>
+                <NullAnimation NullId="2" Visible="true"/>
+            </NullAnimations>
+            <Triggers/>
+        </Animation>
+    </Animations>
+</AnimatedActor>

@@ -11,7 +11,7 @@ local function guppyFlies(_, ent, amount, flags, source, cooldown)
 		and npc:IsActiveEnemy(false)
 		and npc:IsVulnerableEnemy()
 		and source.Type == EntityType.ENTITY_EFFECT
-		and source.Variant == Mod.Item.CHAINSAW.KNIFE
+		and source.Variant == Mod.Item.CHAINSAW.EFFECT
 	then
 		local player = source.Entity.SpawnerEntity and source.Entity.SpawnerEntity:ToPlayer()
 		if player

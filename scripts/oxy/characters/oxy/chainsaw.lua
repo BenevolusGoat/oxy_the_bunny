@@ -7,8 +7,11 @@ local CHAINSAW = {}
 OxyTheBunny.Item.CHAINSAW = CHAINSAW
 
 CHAINSAW.ID = Isaac.GetItemIdByName("Chainsaw")
-CHAINSAW.KNIFE = Isaac.GetEntityVariantByName("Oxy's Chainsaw")
-
+CHAINSAW.EFFECT = Isaac.GetEntityVariantByName("Oxy's Chainsaw")
+CHAINSAW.Subtype = {
+	SWING = Isaac.GetEntitySubTypeByName("Oxy's Chainsaw"),
+	PROJECTILE = Isaac.GetEntitySubTypeByName("Oxy's Chainsaw Projectile")
+}
 CHAINSAW.SFX_SWING = Isaac.GetSoundIdByName("Chainsaw Swing")
 
 CHAINSAW.DEFAULT_HIT_COUNTDOWN = 3
@@ -47,6 +50,8 @@ end
 ---@field HitList table
 ---@field GridList table
 ---@field MaxSwings integer
+---@field Detatch boolean
+---@field StartingDir Vector
 
 ---@class PlayerChainsawData
 ---@field Weapons ChainsawWeapon[]
@@ -88,7 +93,9 @@ local function initChainsawWeapon(chainsaw)
 		TearFlags = TearFlags.TEAR_NORMAL,
 		HitList = {},
 		GridList = {},
-		MaxSwings = 3
+		MaxSwings = 3,
+		Detatch = false,
+		StartingDir = Vector.Zero
 	}
 end
 
@@ -171,21 +178,25 @@ OxyTheBunny.BloodTearVariants = Mod:Set({
 ---@param angle number
 ---@param pos Vector
 ---@param displacement integer
-function CHAINSAW:SpawnChainsaw(player, angle, pos, damageScale, displacement)
+---@param subtype? integer
+function CHAINSAW:SpawnChainsaw(player, angle, pos, damageScale, displacement, subtype)
 	local spritesheet = Isaac.RunCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, player)
-	local chainsaw = Mod.Spawn.Effect(CHAINSAW.KNIFE, 0, pos, nil, player)
+	subtype = subtype or 0
+	local chainsaw = Mod.Spawn.Effect(CHAINSAW.EFFECT, subtype, pos, nil, player)
 	local sprite = chainsaw:GetSprite()
 	local tearParams = updateChainsawParams(player, chainsaw, damageScale, displacement)
-	if not spritesheet then
-		if Mod.BloodTearVariants[tearParams.TearVariant] then
-			spritesheet = "gfx/effects/weapon_chainsaw_blood.png"
-		else
-			spritesheet = "gfx/effects/weapon_chainsaw.png"
+	if subtype == CHAINSAW.Subtype.SWING then
+		if not spritesheet then
+			if Mod.BloodTearVariants[tearParams.TearVariant] then
+				spritesheet = "gfx/effects/weapon_chainsaw_blood.png"
+			else
+				spritesheet = "gfx/effects/weapon_chainsaw.png"
+			end
 		end
+		sprite:ReplaceSpritesheet(0, spritesheet, true)
 	end
 	chainsaw.Rotation = angle
 	sprite.Rotation = angle
-	sprite:ReplaceSpritesheet(0, spritesheet, true)
 	sprite:Play("Swing", true)
 	chainsaw.Parent = player
 	return chainsaw
@@ -295,7 +306,10 @@ function CHAINSAW:HitboxUpdate(chainsaw)
 	local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
 	---@type TearFlags
 	local tearFlags = data.TearFlags
-	if player and (sprite:IsEventTriggered("Swing") or sprite:GetFrame() == 0) then
+
+	if chainsaw.SubType == CHAINSAW.Subtype.SWING and player and (sprite:IsEventTriggered("Swing") or sprite:GetFrame() == 0)
+		or chainsaw.SubType == CHAINSAW.Subtype.PROJECTILE and player
+	then
 		local displacement = CHAINSAW:GetTearDisplacement(player, true)
 		updateChainsawParams(player, chainsaw, data.DamageScale, displacement)
 		data.HitList = {}
@@ -305,10 +319,6 @@ function CHAINSAW:HitboxUpdate(chainsaw)
 		damage = data.Damage
 		tearFlags = data.TearFlags
 	end
-	local hasKnife = false
-	if player then
-		hasKnife = player:HasWeaponType(WeaponType.WEAPON_KNIFE)
-	end
 
 	chainsaw.CollisionDamage = damage
 
@@ -316,7 +326,7 @@ function CHAINSAW:HitboxUpdate(chainsaw)
 		damageInCapsule(chainsaw, capsuleTip, damage * 2, source, tearFlags, hitEnemies, hitGrids, true)
 	end
 	if null1 and null1:IsVisible() then
-		damageInCapsule(chainsaw, capsule1, damage, source, tearFlags, hitEnemies, hitGrids, hasKnife)
+		damageInCapsule(chainsaw, capsule1, damage, source, tearFlags, hitEnemies, hitGrids)
 		--local grids = getGridEntitiesInRectangle(topLeft, bottomRight)
 		Mod.Foreach.GridInRadius(capsule1:GetPosition(), capsule1:GetF1(), function(gridEnt, gridIndex)
 			if hitGrids[gridIndex] then return end
@@ -331,7 +341,24 @@ function CHAINSAW:HitboxUpdate(chainsaw)
 		end)
 	end
 	if null2 and null2:IsVisible() then
-		damageInCapsule(chainsaw, capsule2, damage, source, tearFlags, hitEnemies, hitGrids, hasKnife)
+		damageInCapsule(chainsaw, capsule2, damage, source, tearFlags, hitEnemies, hitGrids)
+	end
+	if player and chainsaw.SubType == CHAINSAW.Subtype.SWING and sprite:IsEventTriggered("Detatch") and data.Detatch then
+		sprite:SetLastFrame()
+		chainsaw.Visible = false
+		local pos = sprite:GetCurrentAnimationData():GetLayer(0):GetFrame(sprite:GetFrame()):GetPos()
+		local chainsawProjectile = CHAINSAW:SpawnChainsaw(player,
+			chainsaw.SpriteRotation,
+			chainsaw.Position + pos:Rotated(sprite.Rotation),
+			data.DamageScale,
+			1,
+			CHAINSAW.Subtype.PROJECTILE
+		)
+		local projData = CHAINSAW:GetChainsawData(chainsawProjectile)
+		projData.StartingDir = Vector.FromAngle(chainsaw.SpriteRotation + 90)
+		chainsawProjectile.Rotation = 0
+		chainsawProjectile.Position = chainsawProjectile.Parent.Position + projData.StartingDir:Resized(200) + Vector(-100, 0):Rotated(chainsaw.Rotation)
+		Mod.SFXMan:Play(SoundEffect.SOUND_CHAIN_BREAK)
 	end
 end
 
@@ -348,7 +375,31 @@ function CHAINSAW:ChainsawUpdate(chainsaw)
 		chainsaw.DepthOffset = 40 * 7
 	end
 
-	chainsaw.Position = chainsaw.Parent.Position
+	if chainsaw.SubType == CHAINSAW.Subtype.PROJECTILE then
+		local data = CHAINSAW:GetChainsawData(chainsaw)
+		if sprite:IsFinished("Swing") then
+			sprite:Play("Spin")
+		end
+		if sprite:IsPlaying("Spin") then
+			sprite.Rotation = sprite.Rotation + 30
+		end
+		if chainsaw.FrameCount % 3 == 0 then
+			Mod.SFXMan:Play(CHAINSAW.SFX_SWING)
+		end
+		if chainsaw.Rotation < 360 then
+			chainsaw.Rotation = chainsaw.Rotation + 10
+		end
+
+		chainsaw.Position = chainsaw.Parent.Position + data.StartingDir:Resized(200) + Vector(-100, 0):Rotated(chainsaw.Rotation)
+
+		if chainsaw.Rotation >= 360 then
+			chainsaw:Remove()
+			return
+		end
+	else
+		chainsaw.Position = chainsaw.Parent.Position
+	end
+
 
 	if sprite:IsEventTriggered("SwingSound") or sprite:IsEventTriggered("Swing") then
 		local sfx = Mod.GENERIC_RNG:RandomInt(0, 2)
@@ -371,12 +422,13 @@ function CHAINSAW:ChainsawUpdate(chainsaw)
 
 	CHAINSAW:HitboxUpdate(chainsaw)
 	Isaac.RunCallback(Mod.ModCallbacks.POST_CHAINSAW_UPDATE, chainsaw)
+
 	if sprite:IsFinished() then
 		chainsaw:Remove()
 	end
 end
 
-Mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, CHAINSAW.ChainsawUpdate, CHAINSAW.KNIFE)
+Mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, CHAINSAW.ChainsawUpdate, CHAINSAW.EFFECT)
 
 --#endregion
 
@@ -390,7 +442,8 @@ function CHAINSAW:PeffectUpdate(player)
 	local weapon = Isaac.GetPlayer():GetWeapon(1)
 	if canUseChainsaw then
 		local maxCharge = weapon and weapon:GetMaxCharge()
-		data.MaxCharge = Isaac.RunCallback(Mod.ModCallbacks.CHAINSAW_GET_MAX_CHARGE, player, weapon and weapon:GetMaxCharge())
+		data.MaxCharge = Isaac.RunCallback(Mod.ModCallbacks.CHAINSAW_GET_MAX_CHARGE, player,
+				weapon and weapon:GetMaxCharge())
 			or maxCharge
 			or 0
 		if data.MaxCharge == 0 then
@@ -534,8 +587,8 @@ local function shouldRetract(chainsawWeapon, chainsaw, isShooting, data)
 	local maxSwings = chainsawWeapon.MaxSwings
 	local optionalRetract = not isShooting and data.MaxCharge == 0
 		and (sprite:IsEventTriggered("Retract 1")
-		or sprite:IsEventTriggered("Retract 2")
-		or sprite:IsEventTriggered("Retract 3"))
+			or sprite:IsEventTriggered("Retract 2")
+			or sprite:IsEventTriggered("Retract 3"))
 	local forcedRetract = sprite:IsEventTriggered("Retract " .. maxSwings)
 	return optionalRetract
 		or forcedRetract
@@ -593,7 +646,7 @@ function CHAINSAW:OnPlayerUpdate(player)
 		local chainsawWeapon = chainsaws[i]
 		local chainsaw = chainsawWeapon.Pointer and chainsawWeapon.Pointer.Ref and
 			chainsawWeapon.Pointer.Ref:ToEffect()
-		if chainsaw then
+		if chainsaw and chainsaw.SubType == CHAINSAW.Subtype.SWING then
 			local angle = fireDir:Rotated(chainsawWeapon.RotationOffset):GetAngleDegrees() - 90
 			local sprite = chainsaw:GetSprite()
 			chainsaw.Rotation = angle

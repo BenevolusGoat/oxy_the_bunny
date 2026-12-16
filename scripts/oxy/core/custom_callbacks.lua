@@ -34,7 +34,7 @@ OxyTheBunny.ModCallbacks = {
 function Mod:OnChainsawApplyTearflagEffects(npc, pos, tearFlags, source, damage)
 	if source
 		and source.Type == EntityType.ENTITY_EFFECT
-		and source.Variant == Mod.Item.CHAINSAW.KNIFE
+		and source.Variant == Mod.Item.CHAINSAW.EFFECT
 	then
 		local chainsaw = source:ToEffect() ---@cast chainsaw EntityEffect
 		local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()

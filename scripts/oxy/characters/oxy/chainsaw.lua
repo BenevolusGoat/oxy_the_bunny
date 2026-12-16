@@ -357,7 +357,6 @@ function CHAINSAW:HitboxUpdate(chainsaw)
 		local projData = CHAINSAW:GetChainsawData(chainsawProjectile)
 		projData.StartingDir = Vector.FromAngle(chainsaw.SpriteRotation + 90)
 		chainsawProjectile.Rotation = 0
-		chainsawProjectile.Position = chainsawProjectile.Parent.Position + projData.StartingDir:Resized(200) + Vector(-100, 0):Rotated(chainsaw.Rotation)
 		Mod.SFXMan:Play(SoundEffect.SOUND_CHAIN_BREAK)
 	end
 end
@@ -387,12 +386,12 @@ function CHAINSAW:ChainsawUpdate(chainsaw)
 			Mod.SFXMan:Play(CHAINSAW.SFX_SWING)
 		end
 		if chainsaw.Rotation < 360 then
-			chainsaw.Rotation = chainsaw.Rotation + 10
+			chainsaw.Rotation = chainsaw.Rotation - 10
 		end
 
-		chainsaw.Position = chainsaw.Parent.Position + data.StartingDir:Resized(200) + Vector(-100, 0):Rotated(chainsaw.Rotation)
+		chainsaw.Position = chainsaw.Parent.Position + data.StartingDir:Resized(200) + Vector(-200, 0):Rotated(chainsaw.Rotation)
 
-		if chainsaw.Rotation >= 360 then
+		if math.abs(chainsaw.Rotation) >= 360 then
 			chainsaw:Remove()
 			return
 		end

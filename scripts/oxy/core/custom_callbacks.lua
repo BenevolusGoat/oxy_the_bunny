@@ -18,8 +18,10 @@ OxyTheBunny.ModCallbacks = {
 	POST_TRIGGER_CHAINSAW_FIRED = "OXY_POST_TRIGGER_CHAINSAW_FIRED",
 	--(EntityPlayer Player, MultiShotParams Params): string - Return a table of rotation offsets for extra chainsaws that only swing once
 	CHAINSAW_GET_EXTRA_SAWS = "OXY_CHAINSAW_GET_EXTRA_SAWS",
-	--(EntityPlayer Player): string - Return a string containing a png filepath to overwrite the spritesheet used by Chainsaw.
+	--(EntityPlayer Player, integer subtype): string, Optional Arg: subtype - Return a string containing a png filepath to overwrite the spritesheet used by Chainsaw.
 	CHAINSAW_GET_SKIN = "OXY_CHAINSAW_GET_SKIN",
+	--(EntityPlayer Player, integer subtype, string spritesheetPath): string, Optional Arg: subtype - Called right before applying the passed spritesheet. Return a string containing a png filepath to overwrite the spritesheet used by Chainsaw.
+	CHAINSAW_POST_GET_SKIN = "OXY_CHAINSAW_POST_GET_SKIN",
 	--(EntityPlayer Player, PlayerChainsawData data, boolean isShooting, boolean onCooldown)
 	CHAINSAW_CAN_FIRE = "OXY_CHAINSAW_CAN_FIRE",
 	--(EntityPlayer Player): boolean - Called every game tick. Return true to set MaxCharge to its expected value above 0, allowing a chargebar to render

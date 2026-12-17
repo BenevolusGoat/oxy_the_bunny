@@ -55,7 +55,7 @@ end
 
 ---@class PlayerChainsawData
 ---@field Weapons ChainsawWeapon[]
----@field LastFrameFired integer\
+---@field LastFrameFired integer
 ---@field NumFired integer
 ---@field Blindfold boolean
 ---@field TearDisplacement integer
@@ -180,7 +180,7 @@ OxyTheBunny.BloodTearVariants = Mod:Set({
 ---@param displacement integer
 ---@param subtype? integer
 function CHAINSAW:SpawnChainsaw(player, angle, pos, damageScale, displacement, subtype)
-	local spritesheet = Isaac.RunCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, player)
+	local spritesheet = Isaac.RunCallbackWithParam(Mod.ModCallbacks.CHAINSAW_GET_SKIN, subtype, player, subtype)
 	subtype = subtype or 0
 	local chainsaw = Mod.Spawn.Effect(CHAINSAW.EFFECT, subtype, pos, nil, player)
 	local sprite = chainsaw:GetSprite()
@@ -193,8 +193,14 @@ function CHAINSAW:SpawnChainsaw(player, angle, pos, damageScale, displacement, s
 				spritesheet = "gfx/effects/weapon_chainsaw.png"
 			end
 		end
-		sprite:ReplaceSpritesheet(0, spritesheet, true)
+	else
+		spritesheet = "gfx/effects/weapon_chainsaw_spin_projectile.png"
 	end
+	local newSpritesheet = Isaac.RunCallbackWithParam(Mod.ModCallbacks.CHAINSAW_POST_GET_SKIN, subtype, player, subtype, spritesheet)
+	if newSpritesheet then
+		spritesheet = newSpritesheet
+	end
+	sprite:ReplaceSpritesheet(0, spritesheet, true)
 	chainsaw.Rotation = angle
 	sprite.Rotation = angle
 	sprite:Play("Swing", true)

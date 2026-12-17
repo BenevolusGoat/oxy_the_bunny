@@ -56,13 +56,14 @@ end
 Mod:AddCallback(ModCallbacks.MC_EVALUATE_TEAR_HIT_PARAMS, OXY_B.FearEffect, Mod.PlayerType.OXY_B)
 
 ---@param player EntityPlayer
-function OXY_B:Specter(player)
+function OXY_B:Specter(player, subtype, spritesheet)
 	if OXY_B:IsOxyB(player) and player:GetInnateCollectibleCount(Mod.Item.CHAINSAW.ID, OXY_B.INNATE_GROUP) > 0 then
-		return "gfx/effects/weapon_specter.png"
+		local newSpritesheet = string.gsub(spritesheet, "chainsaw", "specter")
+		return newSpritesheet
 	end
 end
 
-Mod:AddPriorityCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, CallbackPriority.IMPORTANT, OXY_B.Specter)
+Mod:AddCallback(Mod.ModCallbacks.CHAINSAW_POST_GET_SKIN, OXY_B.Specter)
 
 function OXY_B:WorseItems(item, poolType, decrease, seed)
 	if PlayerManager.AnyoneIsPlayerType(Mod.PlayerType.OXY_B) and not OXY_B.IgnoreQualityDown then

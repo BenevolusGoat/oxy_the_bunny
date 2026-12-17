@@ -25,7 +25,11 @@ return {
 			Returns = {{Type = "integer[]"}}
 		},
 		CHAINSAW_GET_SKIN = {
-			Args = {{Type = "EntityPlayer", Name = "player"}},
+			Args = {{Type = "EntityPlayer", Name = "player"}, {Type = "integer", Name = "subtype"}},
+			Returns = {{Type = "string"}}
+		},
+		CHAINSAW_POST_GET_SKIN = {
+			Args = {{Type = "EntityPlayer", Name = "player"}, {Type = "integer", Name = "subtype"}, {Type = "string", Name = "spritesheetPath"}},
 			Returns = {{Type = "string"}}
 		},
 		CHAINSAW_CAN_FIRE = {

@@ -19,7 +19,6 @@
             <Event Id="2" Name="Retract 1"/>
             <Event Id="3" Name="Swing"/>
             <Event Id="4" Name="Retract 2"/>
-            <Event Id="5" Name="Detatch"/>
         </Events>
     </Content>
     <Animations DefaultAnimation="Idle">
@@ -110,7 +109,6 @@
             </NullAnimations>
             <Triggers>
                 <Trigger EventId="1" AtFrame="2"/>
-                <Trigger EventId="5" AtFrame="3"/>
                 <Trigger EventId="2" AtFrame="8"/>
                 <Trigger EventId="3" AtFrame="9"/>
                 <Trigger EventId="4" AtFrame="12"/>

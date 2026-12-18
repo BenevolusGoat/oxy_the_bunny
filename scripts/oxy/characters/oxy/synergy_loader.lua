@@ -25,6 +25,7 @@ local synergyList = {
 	"lacryphagy",
 	"large_zit",
 	"lead_pencil",
+	"ludovico_technique",
 	"moms_knife",
 	"moms_wig",
 	"mucormycosis",

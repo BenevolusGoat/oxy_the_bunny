@@ -30,6 +30,7 @@ local synergyList = {
 	"mucormycosis",
 	"mulligan",
 	"mysterious_liquid",
+	"neptunus",
 	"ocular_rift",
 	"parasite",
 	"pop",

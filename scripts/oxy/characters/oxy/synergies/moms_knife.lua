@@ -10,6 +10,10 @@ Mod:AddPriorityCallback(Mod.ModCallbacks.CHAINSAW_GET_SKIN, CallbackPriority.EAR
 
 local function momsKnifeCanFire(_, player, data, isShooting)
 	if player:HasWeaponType(WeaponType.WEAPON_KNIFE) then
+		if isShooting and #data.Weapons > 0 then
+			data.Charge = 0
+			return true
+		end
 		return not isShooting
 	end
 end

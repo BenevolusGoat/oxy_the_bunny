@@ -219,40 +219,6 @@ OxyTheBunny.BloodTearVariants = Mod:Set({
 })
 
 ---@param player EntityPlayer
----@param angle number
----@param pos Vector
----@param displacement integer
----@param subtype? integer
-function CHAINSAW:SpawnChainsaw(player, angle, pos, damageScale, displacement, subtype)
-	local spritesheet = Isaac.RunCallbackWithParam(Mod.ModCallbacks.CHAINSAW_GET_SKIN, subtype, player, subtype)
-	subtype = subtype or 0
-	local chainsaw = Mod.Spawn.Effect(CHAINSAW.EFFECT, subtype, pos, nil, player)
-	local sprite = chainsaw:GetSprite()
-	local tearParams = updateChainsawParams(player, chainsaw, damageScale, displacement)
-	if subtype == CHAINSAW.Subtype.SWING then
-		if not spritesheet then
-			if Mod.BloodTearVariants[tearParams.TearVariant] then
-				spritesheet = "gfx/effects/weapon_chainsaw_blood.png"
-			else
-				spritesheet = "gfx/effects/weapon_chainsaw.png"
-			end
-		end
-	else
-		spritesheet = "gfx/effects/weapon_chainsaw_spin.png"
-	end
-	local newSpritesheet = Isaac.RunCallbackWithParam(Mod.ModCallbacks.CHAINSAW_POST_GET_SKIN, subtype, player, subtype, spritesheet)
-	if newSpritesheet then
-		spritesheet = newSpritesheet
-	end
-	sprite:ReplaceSpritesheet(0, spritesheet, true)
-	chainsaw.Rotation = angle
-	sprite.Rotation = angle
-	sprite:Play("Swing", true)
-	chainsaw.Parent = player
-	return chainsaw
-end
-
----@param player EntityPlayer
 function CHAINSAW:IsSoyMilkActive(player)
 	local weapon = player:GetWeapon(1)
 	local modifiers = weapon and weapon:GetModifiers()
@@ -298,6 +264,7 @@ function CHAINSAW:SpawnProjectile(chainsaw, player, dmgScale)
 	local data = CHAINSAW:GetPlayerData(player)
 	Mod.Insert(data.Weapons, projData)
 	chainsawProjectile.Rotation = 0
+	chainsawProjectile.Parent = chainsaw.Parent
 	return chainsawProjectile
 end
 
@@ -565,7 +532,7 @@ function CHAINSAW:ProjectileUpdate(chainsaw)
 	local data = CHAINSAW:GetChainsawData(chainsaw)
 	local projData = data.Projectile ---@cast projData ChainsawProjectile
 
-	sprite.Rotation = sprite.Rotation - 30
+	sprite.Rotation = sprite.Rotation - 60
 
 	if chainsaw.FrameCount % 3 == 0 then
 		Mod.SFXMan:Play(CHAINSAW.SFX_SWING)
@@ -679,19 +646,54 @@ local function runExtraSawsCallback(player, multiShotParams)
 end
 
 ---@param player EntityPlayer
+---@param angle number
+---@param pos Vector
+---@param displacement integer
+---@param subtype? integer
+function CHAINSAW:SpawnChainsaw(player, angle, pos, damageScale, displacement, subtype)
+	local spritesheet = Isaac.RunCallbackWithParam(Mod.ModCallbacks.CHAINSAW_GET_SKIN, subtype, player, subtype)
+	subtype = subtype or 0
+	local chainsaw = Mod.Spawn.Effect(CHAINSAW.EFFECT, subtype, pos, nil, player)
+	local sprite = chainsaw:GetSprite()
+	local tearParams = updateChainsawParams(player, chainsaw, damageScale, displacement)
+	if subtype == CHAINSAW.Subtype.SWING then
+		if not spritesheet then
+			if Mod.BloodTearVariants[tearParams.TearVariant] then
+				spritesheet = "gfx/effects/weapon_chainsaw_blood.png"
+			else
+				spritesheet = "gfx/effects/weapon_chainsaw.png"
+			end
+		end
+	else
+		spritesheet = "gfx/effects/weapon_chainsaw_spin.png"
+	end
+	local newSpritesheet = Isaac.RunCallbackWithParam(Mod.ModCallbacks.CHAINSAW_POST_GET_SKIN, subtype, player, subtype, spritesheet)
+	if newSpritesheet then
+		spritesheet = newSpritesheet
+	end
+	sprite:ReplaceSpritesheet(0, spritesheet, true)
+	chainsaw.Rotation = angle
+	sprite.Rotation = angle
+	sprite:Play("Swing", true)
+	return chainsaw
+end
+
+---@param player EntityPlayer
 ---@param fireDir Vector
 ---@param angle number
 ---@param displacement integer
+---@param parent? Entity
 ---@return ChainsawWeapon
-function CHAINSAW:FireChainsaw(player, fireDir, angle, damageScale, displacement)
-	local chainsaw = CHAINSAW:SpawnChainsaw(player, angle, player.Position, damageScale, displacement)
+function CHAINSAW:FireChainsaw(player, fireDir, angle, damageScale, displacement, parent)
+	parent = parent or player
+	local chainsaw = CHAINSAW:SpawnChainsaw(player, angle, parent.Position, damageScale, displacement)
 	local a1m = fireDir:GetAngleDegrees()
 	local a2m = chainsaw.Rotation
 	local angleDiff = min(a1m - a2m, 360 - a1m - a2m)
 	local chainsawData = CHAINSAW:GetChainsawData(chainsaw)
 	chainsawData.MaxSwings = CHAINSAW:GetMaxSwings(player)
 	chainsawData.RotationOffset = angleDiff
-	Mod:GetData(chainsaw).ChainsawData = chainsawData
+	chainsaw.Parent = player
 	return chainsawData
 end
 

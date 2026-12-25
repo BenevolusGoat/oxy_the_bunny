@@ -242,7 +242,7 @@ end
 --#region Chainsaw Update
 
 ---@param npc? EntityNPC
-local function canHitEnemy(npc)
+function CHAINSAW:CanHitEnemy(npc)
 	return npc
 		and (
 			npc:IsVulnerableEnemy()
@@ -274,35 +274,33 @@ end
 ---@param hitEnemies table
 ---@param isTip? boolean
 local function damageInCapsule(chainsaw, capsule, damage, source, tearFlags, hitEnemies, isTip)
-	if Mod:HasBitFlags(Mod.Game:GetDebugFlags(), DebugFlag.HITSPHERES) then
+	--[[ if Mod:HasBitFlags(Mod.Game:GetDebugFlags(), DebugFlag.HITSPHERES) then
 		local shape = DebugRenderer.Get(-1, true)
 		shape:Capsule(capsule)
 		shape:SetTimeout(1)
-	end
+	end ]]
 	if isTip then
 		runArcPeakCallback(chainsaw, tearFlags, capsule:GetPosition())
 	end
 	for _, ent in ipairs(Isaac.FindInCapsule(capsule)) do
 		local npc = ent:ToNPC()
-		if npc and canHitEnemy(npc) and not hitEnemies[ent.Index] then
+		if npc and CHAINSAW:CanHitEnemy(npc) and not hitEnemies[ent.Index] then
 			npc:TakeDamage(damage, 0, source, 0)
 			local pos = npc.Position + (chainsaw.Position - npc.Position):Resized(npc.Size)
 			npc:ApplyTearflagEffects(pos, tearFlags, chainsaw, damage)
-			if not npc:HasEntityFlags(EntityFlag.FLAG_NO_FLASH_ON_DAMAGE) then
-				if isTip then
-					local impact = Mod.Spawn.Effect(EffectVariant.IMPACT, 0, npc.Position, nil, chainsaw)
-					impact.DepthOffset = 10
-					impact.SpriteScale = Vector(1.5, 1.5)
-					impact.Color = chainsaw.Color
-					Mod.SFXMan:Play(SoundEffect.SOUND_KNIFE_PULL, 1, 2, false, 1.2)
-					local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
-					if player and Mod.Character.OXY:OxyHasBirthright(player) then
-						local vel = (npc.Position - player.Position):Resized(20)
-						npc:AddVelocity(vel)
-					end
-				else
-					Mod.SFXMan:Play(SoundEffect.SOUND_MEATY_DEATHS, 0.5)
+			if isTip then
+				local impact = Mod.Spawn.Effect(EffectVariant.IMPACT, 0, npc.Position, nil, chainsaw)
+				impact.DepthOffset = 10
+				impact.SpriteScale = Vector(1.5, 1.5)
+				impact.Color = chainsaw.Color
+				Mod.SFXMan:Play(SoundEffect.SOUND_KNIFE_PULL, 1, 2, false, 1.2)
+				local player = chainsaw.SpawnerEntity and chainsaw.SpawnerEntity:ToPlayer()
+				if player and Mod.Character.OXY:OxyHasBirthright(player) then
+					local vel = (npc.Position - player.Position):Resized(20)
+					npc:AddVelocity(vel)
 				end
+			else
+				Mod.SFXMan:Play(SoundEffect.SOUND_MEATY_DEATHS, 0.5)
 			end
 			hitEnemies[ent.Index] = true
 		elseif ent:ToEffect() and BACKGROUND_BUGS[ent.Variant] and not ent:IsDead() then
@@ -406,21 +404,19 @@ local function damageInProjectile(chainsaw, enemies, damage, source, tearFlags, 
 		npc:TakeDamage(damage, 0, source, 0)
 		local pos = npc.Position + (chainsaw.Position - npc.Position):Resized(npc.Size)
 		npc:ApplyTearflagEffects(pos, tearFlags, chainsaw, damage)
-		if not npc:HasEntityFlags(EntityFlag.FLAG_NO_FLASH_ON_DAMAGE) then
-			if isTip then
-				local impact = Mod.Spawn.Effect(EffectVariant.IMPACT, 0, npc.Position, nil, chainsaw)
-				impact.DepthOffset = 10
-				impact.SpriteScale = Vector(1.5, 1.5)
-				impact.Color = chainsaw.Color
-				Mod.SFXMan:Play(SoundEffect.SOUND_KNIFE_PULL, 1, 2, false, 1.2)
-				local player = Mod:TryGetPlayer(chainsaw.SpawnerEntity)
-				if player and Mod.Character.OXY:OxyHasBirthright(player) then
-					local vel = (npc.Position - player.Position):Resized(20)
-					npc:AddVelocity(vel)
-				end
-			else
-				Mod.SFXMan:Play(SoundEffect.SOUND_MEATY_DEATHS, 0.5)
+		if isTip then
+			local impact = Mod.Spawn.Effect(EffectVariant.IMPACT, 0, npc.Position, nil, chainsaw)
+			impact.DepthOffset = 10
+			impact.SpriteScale = Vector(1.5, 1.5)
+			impact.Color = chainsaw.Color
+			Mod.SFXMan:Play(SoundEffect.SOUND_KNIFE_PULL, 1, 2, false, 1.2)
+			local player = Mod:TryGetPlayer(chainsaw.SpawnerEntity)
+			if player and Mod.Character.OXY:OxyHasBirthright(player) then
+				local vel = (npc.Position - player.Position):Resized(20)
+				npc:AddVelocity(vel)
 			end
+		else
+			Mod.SFXMan:Play(SoundEffect.SOUND_MEATY_DEATHS, 0.5)
 		end
 	end
 end
@@ -433,29 +429,29 @@ local function getEnemiesInProjectile(chainsaw, data)
 	local regularEnemies = {}
 	local tipEnemies = {}
 	for _, ent in ipairs(Isaac.FindInCapsule(capsule1)) do
-		enemyMap[GetPtrHash(ent)] = true
+		enemyMap[ent.Index] = true
 	end
 	for _, ent in ipairs(Isaac.FindInCapsule(capsuleTip)) do
 		local npc = ent:ToNPC()
-		local ptrHash = GetPtrHash(ent)
-		if npc and canHitEnemy(npc) and not data.HitList[ptrHash] then
+		local index = ent.Index
+		if npc and CHAINSAW:CanHitEnemy(npc) and not data.HitList[index] then
 			--Already found in regular capsule
-			if enemyMap[ptrHash] then
+			if enemyMap[index] then
 				Mod.Insert(regularEnemies, npc)
 			else --Only found on the tip capsule
 				Mod.Insert(tipEnemies, npc)
 			end
-			data.HitList[ptrHash] = true
+			data.HitList[index] = true
 		end
 	end
-	if Mod:HasBitFlags(Mod.Game:GetDebugFlags(), DebugFlag.HITSPHERES) then
+	--[[ if Mod:HasBitFlags(Mod.Game:GetDebugFlags(), DebugFlag.HITSPHERES) then
 		local shape1 = DebugRenderer.Get(-1, true)
 		shape1:Capsule(capsule1)
 		shape1:SetTimeout(1)
 		local shape2 = DebugRenderer.Get(-1, true)
 		shape2:Capsule(capsuleTip)
 		shape2:SetTimeout(1)
-	end
+	end ]]
 	return regularEnemies, tipEnemies
 end
 

@@ -83,6 +83,7 @@ local function onChainsawFire(_, player, data, fireDir, chainsaws)
 			local chainsaw = chainsawData.Pointer.Ref:ToEffect() ---@cast chainsaw EntityEffect
 			local effect = Mod.Spawn.Effect(BRIMSTONE_ARC.EFFECT, 0, chainsaw.Position, Vector.Zero, player)
 			effect.SpriteRotation = fireDir:GetAngleDegrees() - 90
+			effect.SpriteScale = chainsaw.SpriteScale
 			updateTearHitParams(effect, player)
 		end
 		Mod.SFXMan:Play(SoundEffect.SOUND_BLOOD_LASER_LARGE)

@@ -10,7 +10,7 @@ OxyTheBunny.ModCallbacks = {
 	CHAINSAW_POST_HIT_GRID = "OXY_CHAINSAW_POST_HIT_GRID",
 	--(EntityEffect Chainsaw), Optional Arg: ChainsawSubtype
 	POST_CHAINSAW_UPDATE = "OXY_POST_CHAINSAW_UPDATE",
-	--(EntityEffect Chainsaw, TearFlags, Vector Pos)
+	--(EntityEffect Chainsaw, TearFlags, Vector Pos), Optional Arg: TearFlags
 	CHAINSAW_ON_ARC_PEAK = "OXY_CHAINSAW_ON_ARC_PEAK",
 	--(Vector FireDirection, integer FireAmount, EntityPlayer Player, integer NumFired, EntityEffect Chainsaw)
 	POST_CHAINSAW_FIRE = "OXY_POST_CHAINSAW_FIRE",

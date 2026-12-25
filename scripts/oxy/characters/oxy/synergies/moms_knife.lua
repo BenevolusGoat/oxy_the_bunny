@@ -15,11 +15,25 @@ end
 
 Mod:AddCallback(Mod.ModCallbacks.CHAINSAW_CAN_FIRE, momsKnifeCanFire)
 
+---@param t number
+---@param center Vector
+---@param size Vector
+---@param rotation number
+local function getEllipsePoint(t, center, size, rotation)
+    local sinRotation, cosRotation = math.sin(rotation), math.cos(rotation)
+    local x = size.X * math.cos(t)
+    local y = size.Y * math.sin(t)
+    return Vector(
+        center.X + x * cosRotation - y * sinRotation,
+        center.Y + x * sinRotation + y * cosRotation
+    )
+end
+
 local function momsKnifeSpawnProjectile(_, chainsaw)
 	local player = Mod:TryGetPlayer(chainsaw.SpawnerEntity)
 	local sprite = chainsaw:GetSprite()
 	if player and player:HasWeaponType(WeaponType.WEAPON_KNIFE) and sprite:GetFrame() == 3 then
-		local fireDir = Vector.FromAngle(chainsaw.Rotation + 90)
+		local fireDir = Mod:GetAttackDirection(player, true, true)
 		local chainsawProjectile = CHAINSAW:SpawnChainsaw(player,
 			chainsaw.Rotation,
 			chainsaw.Position + fireDir:Resized(PROJECTILE_STARTING_DIST),
@@ -30,14 +44,13 @@ local function momsKnifeSpawnProjectile(_, chainsaw)
 		local projData = Mod:GetData(chainsawProjectile)
 		projData.ChainsawProjectile = {
 			StartingDir = fireDir,
-			Range = 100,
-			RotationIncrement = 10
+			Range = 150,
+			RotationIncrement = 0.15
 		}
 		local data = CHAINSAW:GetPlayerData(player)
 		Mod.Insert(data.Weapons, projData)
-		chainsawProjectile.Rotation = 0
+		chainsawProjectile.Rotation = 3.5
 		chainsawProjectile.Parent = chainsaw.Parent
-		Mod.SFXMan:Play(SoundEffect.SOUND_CHAIN_BREAK)
 		chainsaw:Remove()
 	end
 end
@@ -58,9 +71,14 @@ local function momsKnifeUpdate(_, chainsaw)
 
 		local range = projData.Range + PROJECTILE_STARTING_DIST
 
-		chainsaw.Position = chainsaw.Parent.Position + projData.StartingDir:Resized(range + PROJECTILE_STARTING_DIST) + projData.StartingDir:Resized(-range):Rotated(chainsaw.Rotation)
+		chainsaw.Position = getEllipsePoint(
+			chainsaw.Rotation,
+			chainsaw.Parent.Position + projData.StartingDir:Resized(range),
+			Vector(projData.Range, 80),
+			projData.StartingDir:GetAngleDegrees() / 180 * math.pi
+		)
 
-		if abs(chainsaw.Rotation) >= 360 then
+		if abs(chainsaw.Rotation) >= 9.5 then
 			chainsaw:Remove()
 			return
 		end
